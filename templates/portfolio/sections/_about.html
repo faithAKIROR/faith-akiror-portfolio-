@@ -20,7 +20,7 @@
           <div class="editorial-manifesto">
             <p class="editorial-manifesto__eyebrow">Personal Philosophy</p>
             <blockquote class="editorial-manifesto__quote">
-              “{{ about.brand_statement|default:site_settings.brand_statement }}”
+              {{ about.brand_statement|default:'Building meaningful digital experiences through technology, design, and purpose.' }}
             </blockquote>
             <div class="editorial-manifesto__meta">
               <span>{{ site_settings.full_name|default:'Faith Akilor' }}</span>
@@ -31,7 +31,7 @@
 
         {% if about and about.portrait or hero and hero.portrait %}
           <blockquote class="about-quote">
-            “{{ about.brand_statement|default:site_settings.brand_statement }}”
+            {{ about.brand_statement|default:'Building meaningful digital experiences through technology, design, and purpose.' }}
           </blockquote>
         {% endif %}
       </div>
