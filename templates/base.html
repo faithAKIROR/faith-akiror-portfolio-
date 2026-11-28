@@ -151,7 +151,7 @@
           <span class="brand-mark__monogram" aria-hidden="true">{{ site_settings.monogram|default:'FA' }}</span>
           <span class="brand-mark__name">{{ site_settings.full_name|default:'Faith Akilor' }}</span>
         </div>
-        <p class="site-footer__tagline">{{ site_settings.footer_tagline|default:site_settings.brand_statement }}</p>
+        <p class="site-footer__tagline">{{ site_settings.footer_tagline|default:'Building meaningful digital experiences through technology, design, and purpose.' }}</p>
         {% if site_settings and site_settings.footer_note %}
           <p class="site-footer__note">{{ site_settings.footer_note }}</p>
         {% endif %}
