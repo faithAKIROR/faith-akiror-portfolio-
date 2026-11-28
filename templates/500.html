@@ -1,14 +1,27 @@
-{% extends "base.html" %}
-{% block title %}Server Error — {{ site_settings.full_name|default:'Faith Akilor' }}{% endblock %}
-{% block content %}
-<section class="status-page">
-  <div class="container status-page__inner">
-    <p class="eyebrow">500 Error</p>
-    <h1 class="status-page__title">Something went wrong on our side.</h1>
-    <p class="status-page__copy">Please try refreshing the page or return to the portfolio homepage.</p>
-    <div class="status-page__actions">
-      <a href="{% url 'portfolio:home' %}" class="btn btn--primary">Return Home</a>
-    </div>
-  </div>
-</section>
-{% endblock %}
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Server Error — Faith Akilor</title>
+    <link rel="stylesheet" href="{% static 'css/main.css' %}">
+</head>
+<body>
+    <main class="status-page">
+        <div class="container status-page__inner">
+            <p class="eyebrow">500 Error</p>
+            <h1 class="status-page__title">
+                Something went wrong on our side.
+            </h1>
+            <p class="status-page__copy">
+                Please try refreshing the page or return to the homepage.
+            </p>
+            <div class="status-page__actions">
+                <a href="/" class="btn btn--primary">Return Home</a>
+            </div>
+        </div>
+    </main>
+</body>
+</html>
