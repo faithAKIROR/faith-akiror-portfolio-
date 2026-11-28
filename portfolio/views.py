@@ -150,6 +150,7 @@ def home(request):
     }
 
     context = {
+        'site_settings': site_settings,
         'preview_mode': preview,
         'hero': hero,
         'animated_titles': animated_titles,
