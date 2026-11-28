@@ -1,0 +1,74 @@
+<section class="section section--light" id="about" aria-labelledby="about-heading">
+  <div class="container">
+    <div class="section-header" data-reveal>
+      {% if sec.eyebrow %}<p class="eyebrow">{{ sec.eyebrow }}</p>{% endif %}
+      <h2 class="section-title" id="about-heading">{{ sec.heading|default:'About Me' }}</h2>
+      {% if sec.description %}<p class="section-subtitle">{{ sec.description }}</p>{% endif %}
+    </div>
+
+    <div class="about-grid">
+      <div class="about-visual" data-reveal>
+        {% if about and about.portrait %}
+          <figure class="about-portrait">
+            <img src="{{ about.portrait.url }}" alt="{{ about.portrait_alt|default:'Faith Akilor' }}" loading="lazy">
+          </figure>
+        {% elif hero and hero.portrait %}
+          <figure class="about-portrait">
+            <img src="{{ hero.portrait.url }}" alt="{{ hero.portrait_alt|default:'Faith Akilor' }}" loading="lazy">
+          </figure>
+        {% else %}
+          <div class="editorial-manifesto">
+            <p class="editorial-manifesto__eyebrow">Personal Philosophy</p>
+            <blockquote class="editorial-manifesto__quote">
+              “{{ about.brand_statement|default:site_settings.brand_statement }}”
+            </blockquote>
+            <div class="editorial-manifesto__meta">
+              <span>{{ site_settings.full_name|default:'Faith Akilor' }}</span>
+              <span>{{ site_settings.location|default:'Uganda' }}</span>
+            </div>
+          </div>
+        {% endif %}
+
+        {% if about and about.portrait or hero and hero.portrait %}
+          <blockquote class="about-quote">
+            “{{ about.brand_statement|default:site_settings.brand_statement }}”
+          </blockquote>
+        {% endif %}
+      </div>
+
+      <div class="about-body" data-reveal>
+        {% if about %}
+          <h3 class="about-body__heading">{{ about.heading }}</h3>
+          <p class="about-body__lead">{{ about.lead_statement }}</p>
+
+          {% for paragraph in about.biography_paragraphs %}
+            <p class="about-body__text">{{ paragraph }}</p>
+          {% endfor %}
+
+          {% if about.hr_transition_story %}
+            <div class="about-transition">
+              <h4 class="about-transition__title">Human Resource Management &rarr; Technology</h4>
+              <p>{{ about.hr_transition_story }}</p>
+            </div>
+          {% endif %}
+        {% endif %}
+
+        {% if about_highlights %}
+          <div class="about-pillars">
+            {% for pillar in about_highlights %}
+              <article class="pillar-item">
+                <span class="pillar-item__icon" aria-hidden="true">
+                  <i data-lucide="{{ pillar.icon_name|default:'sparkles' }}"></i>
+                </span>
+                <div>
+                  <h4 class="pillar-item__title">{{ pillar.title }}</h4>
+                  {% if pillar.description %}<p class="pillar-item__desc">{{ pillar.description }}</p>{% endif %}
+                </div>
+              </article>
+            {% endfor %}
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>

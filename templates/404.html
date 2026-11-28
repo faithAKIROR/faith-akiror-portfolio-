@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Page Not Found — {{ site_settings.full_name|default:'Faith Akilor' }}{% endblock %}
+{% block content %}
+<section class="status-page">
+  <div class="container status-page__inner">
+    <p class="eyebrow">404 Error</p>
+    <h1 class="status-page__title">This page could not be found.</h1>
+    <p class="status-page__copy">The link you followed may have moved or is no longer published. Let’s take you back to the portfolio.</p>
+    <div class="status-page__actions">
+      <a href="{% url 'portfolio:home' %}" class="btn btn--primary">Return Home</a>
+      <a href="{% url 'portfolio:home' %}#projects" class="btn btn--outline-dark">View Projects</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

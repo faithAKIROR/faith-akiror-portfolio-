@@ -1,0 +1,76 @@
+<section class="section section--light" id="education" aria-labelledby="education-heading">
+  <div class="container">
+    <div class="section-header" data-reveal>
+      {% if sec.eyebrow %}<p class="eyebrow">{{ sec.eyebrow }}</p>{% endif %}
+      <h2 class="section-title" id="education-heading">{{ sec.heading|default:'Education & Certifications' }}</h2>
+      {% if sec.description %}<p class="section-subtitle">{{ sec.description }}</p>{% endif %}
+    </div>
+
+    <div class="education-grid">
+      <div class="education-col" data-reveal>
+        <h3 class="education-col__heading">
+          <i data-lucide="graduation-cap" aria-hidden="true"></i>
+          <span>Completed Qualifications &amp; Training</span>
+        </h3>
+
+        <div class="edu-stack">
+          {% for edu in completed_education %}
+            <article class="edu-card">
+              <div class="edu-card__top">
+                <span class="badge badge--primary">{{ edu.get_entry_type_display }}</span>
+                <span class="badge badge--success">Completed</span>
+              </div>
+              <h4 class="edu-card__qual">{{ edu.qualification }}</h4>
+              <p class="edu-card__inst">{{ edu.institution }}</p>
+              {% if edu.course and edu.course != edu.qualification %}
+                <p class="edu-card__course">{{ edu.course }}</p>
+              {% endif %}
+              {% if edu.date_label %}
+                <p class="edu-card__date">{{ edu.date_label }}</p>
+              {% endif %}
+              {% if edu.description %}
+                <p class="edu-card__desc">{{ edu.description }}</p>
+              {% endif %}
+              {% if edu.certificate_file %}
+                <a href="{{ edu.certificate_file.url }}" target="_blank" rel="noopener noreferrer" class="edu-card__cert">
+                  <i data-lucide="file-text" aria-hidden="true"></i>
+                  <span>View Certificate (PDF)</span>
+                </a>
+              {% endif %}
+            </article>
+          {% empty %}
+            <p class="empty-note">Completed academic qualifications can be managed in Django Admin.</p>
+          {% endfor %}
+        </div>
+      </div>
+
+      {% if ongoing_education %}
+        <div class="education-col" data-reveal>
+          <h3 class="education-col__heading">
+            <i data-lucide="book-open" aria-hidden="true"></i>
+            <span>Ongoing Training &amp; Programs</span>
+          </h3>
+
+          <div class="edu-stack">
+            {% for edu in ongoing_education %}
+              <article class="edu-card edu-card--ongoing">
+                <div class="edu-card__top">
+                  <span class="badge badge--outline">{{ edu.get_entry_type_display }}</span>
+                  <span class="badge badge--neutral">Ongoing / Training</span>
+                </div>
+                <h4 class="edu-card__qual">{{ edu.qualification }}</h4>
+                <p class="edu-card__inst">{{ edu.institution }}</p>
+                {% if edu.date_label %}
+                  <p class="edu-card__date">{{ edu.date_label }}</p>
+                {% endif %}
+                {% if edu.description %}
+                  <p class="edu-card__desc">{{ edu.description }}</p>
+                {% endif %}
+              </article>
+            {% endfor %}
+          </div>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</section>

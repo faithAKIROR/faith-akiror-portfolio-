@@ -1,0 +1,37 @@
+<section class="section section--stone" id="skills" aria-labelledby="skills-heading">
+  <div class="container">
+    <div class="section-header" data-reveal>
+      {% if sec.eyebrow %}<p class="eyebrow">{{ sec.eyebrow }}</p>{% endif %}
+      <h2 class="section-title" id="skills-heading">{{ sec.heading|default:'Skills & Technical Capabilities' }}</h2>
+      {% if sec.description %}<p class="section-subtitle">{{ sec.description }}</p>{% endif %}
+    </div>
+
+    <div class="skills-grid">
+      {% for cat in skill_categories %}
+        <article class="skill-group" data-reveal>
+          <div class="skill-group__header">
+            <span class="skill-group__icon" aria-hidden="true">
+              <i data-lucide="{{ cat.icon_name|default:'layers' }}"></i>
+            </span>
+            <div>
+              <h3 class="skill-group__title">{{ cat.name }}</h3>
+              {% if cat.description %}<p class="skill-group__desc">{{ cat.description }}</p>{% endif %}
+            </div>
+          </div>
+
+          <ul class="skill-list">
+            {% for skill in cat.skills.all %}
+              <li class="skill-pill">
+                <i data-lucide="{{ skill.icon_name|default:'check-circle-2' }}" aria-hidden="true"></i>
+                <div>
+                  <span class="skill-pill__name">{{ skill.name }}</span>
+                  {% if skill.description %}<span class="skill-pill__note">{{ skill.description }}</span>{% endif %}
+                </div>
+              </li>
+            {% endfor %}
+          </ul>
+        </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>

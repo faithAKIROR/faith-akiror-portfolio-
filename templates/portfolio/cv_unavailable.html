@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}CV Currently Unavailable — {{ site_settings.full_name|default:'Faith Akilor' }}{% endblock %}
+{% block content %}
+<section class="status-page">
+  <div class="container status-page__inner">
+    <p class="eyebrow">Curriculum Vitae</p>
+    <h1 class="status-page__title">CV PDF is currently unavailable.</h1>
+    <p class="status-page__copy">{{ unavailable_message }}</p>
+    <div class="status-page__actions">
+      <a href="{% url 'portfolio:home' %}#contact" class="btn btn--primary">Request CV via Contact Form</a>
+      <a href="{% url 'portfolio:home' %}" class="btn btn--outline-dark">Back to Portfolio</a>
+    </div>
+  </div>
+</section>
+{% endblock %}
