@@ -19,7 +19,7 @@
       </div>
 
       <h1 class="hero__greeting">
-        {{ hero.greeting|default:"Hello, I’m Faith Akilor." }}
+        {{ hero.greeting|default:"Hello, I’m Faith Akiror." }}
       </h1>
 
       {% if hero and hero.headline %}
@@ -90,14 +90,14 @@
         {% if hero and hero.portrait %}
           <img
             src="{{ hero.portrait.url }}"
-            alt="{{ hero.portrait_alt|default:'Portrait of Faith Akilor' }}"
+            alt="{{ hero.portrait_alt|default:'Portrait of Faith Akiror' }}"
             class="portrait-frame__img"
             loading="eager"
           >
         {% else %}
-          <div class="portrait-frame__studio" role="img" aria-label="{{ hero.portrait_alt|default:'Portrait frame for Faith Akilor' }}">
+          <div class="portrait-frame__studio" role="img" aria-label="{{ hero.portrait_alt|default:'Portrait frame for Faith Akiror' }}">
             <span class="portrait-frame__monogram">{{ site_settings.monogram|default:'FA' }}</span>
-            <span class="portrait-frame__label">{{ site_settings.full_name|default:'Faith Akilor' }}</span>
+            <span class="portrait-frame__label">{{ site_settings.full_name|default:'Faith Akiror' }}</span>
             <span class="portrait-frame__sub">Software · UI/UX · Brand Craft</span>
           </div>
         {% endif %}

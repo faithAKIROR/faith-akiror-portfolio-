@@ -54,7 +54,7 @@ def test_export_static_management_command(seeded_db):
     from django.core.management import call_command
     call_command('export_static')
     assert Path('index.html').exists()
-    assert 'Faith Akilor' in Path('index.html').read_text()
+    assert 'Faith Akiror' in Path('index.html').read_text()
 
 
 @pytest.mark.django_db
@@ -93,9 +93,9 @@ def test_social_link_is_ready_requires_visible_and_url():
 
 @pytest.mark.django_db
 def test_cv_document_filename_normalization():
-    cv = CVDocument.objects.create(title='Faith CV', download_filename='Faith_Akilor_CV')
+    cv = CVDocument.objects.create(title='Faith CV', download_filename='Faith_Akiror_CV')
     cv.full_clean()
-    assert cv.download_filename == 'Faith_Akilor_CV.pdf'
+    assert cv.download_filename == 'Faith_Akiror_CV.pdf'
     assert cv.is_available is False
 
 
@@ -108,7 +108,7 @@ def test_homepage_renders_seeded_content(client, seeded_db):
     resp = client.get(reverse('portfolio:home'))
     assert resp.status_code == 200
     html = resp.content.decode()
-    assert 'Hello, I’m Faith Akilor.' in html
+    assert 'Hello, I’m Faith Akiror.' in html
     assert 'League OS' in html
     assert 'MANYA' in html
     assert 'ROOTS Foundation Uganda' in html
@@ -224,13 +224,13 @@ def test_cv_download_serves_real_pdf_and_supports_replacement(client, seeded_db,
     pdf_v1 = SimpleUploadedFile('faith_v1.pdf', b'%PDF-1.4\nVersion 1 CV\n%%EOF', content_type='application/pdf')
     cv_doc = CVDocument.objects.first()
     cv_doc.cv_file = pdf_v1
-    cv_doc.download_filename = 'Faith_Akilor_CV.pdf'
+    cv_doc.download_filename = 'Faith_Akiror_CV.pdf'
     cv_doc.save()
 
     resp = client.get(reverse('portfolio:cv_download'))
     assert resp.status_code == 200
     assert resp['Content-Type'] == 'application/pdf'
-    assert 'Faith_Akilor_CV.pdf' in resp['Content-Disposition']
+    assert 'Faith_Akiror_CV.pdf' in resp['Content-Disposition']
     assert resp['X-Content-Type-Options'] == 'nosniff'
     body = b''.join(resp.streaming_content)
     assert body == b'%PDF-1.4\nVersion 1 CV\n%%EOF'

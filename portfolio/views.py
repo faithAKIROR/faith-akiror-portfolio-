@@ -136,7 +136,7 @@ def home(request):
     structured_data = {
         '@context': 'https://schema.org',
         '@type': 'Person',
-        'name': site_settings.full_name if site_settings else 'Faith Akilor',
+        'name': site_settings.full_name if site_settings else 'Faith Akiror',
         'jobTitle': site_settings.professional_title if site_settings else 'Full-Stack Developer | UI/UX Designer | Graphic Designer',
         'description': site_settings.brand_statement if site_settings else '',
         'address': {
@@ -201,7 +201,7 @@ def project_detail(request, slug: str):
         'description': project.short_description,
         'creator': {
             '@type': 'Person',
-            'name': 'Faith Akilor',
+            'name': 'Faith Akiror',
         },
     }
 

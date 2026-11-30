@@ -4,13 +4,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block title %}{{ site_settings.meta_title|default:"Faith Akilor — Full-Stack Developer, UI/UX & Graphic Designer" }}{% endblock %}</title>
-  <meta name="description" content="{% block meta_description %}{{ site_settings.meta_description|default:'Portfolio of Faith Akilor, Full-Stack Developer, UI/UX Designer, and Graphic Designer based in Uganda.' }}{% endblock %}">
-  <meta name="author" content="{{ site_settings.full_name|default:'Faith Akilor' }}">
+  <title>{% block title %}{{ site_settings.meta_title|default:"Faith Akiror — Full-Stack Developer, UI/UX & Graphic Designer" }}{% endblock %}</title>
+  <meta name="description" content="{% block meta_description %}{{ site_settings.meta_description|default:'Portfolio of Faith Akiror, Full-Stack Developer, UI/UX Designer, and Graphic Designer based in Uganda.' }}{% endblock %}">
+  <meta name="author" content="{{ site_settings.full_name|default:'Faith Akiror' }}">
 
   <!-- Open Graph & Social Sharing -->
   <meta property="og:type" content="{% block og_type %}website{% endblock %}">
-  <meta property="og:title" content="{% block og_title %}{{ site_settings.meta_title|default:'Faith Akilor — Portfolio' }}{% endblock %}">
+  <meta property="og:title" content="{% block og_title %}{{ site_settings.meta_title|default:'Faith Akiror — Portfolio' }}{% endblock %}">
   <meta property="og:description" content="{% block og_description %}{{ site_settings.meta_description|default:'Building meaningful digital experiences through technology, design, and purpose.' }}{% endblock %}">
   <meta property="og:url" content="{{ request.build_absolute_uri }}">
   {% if site_settings and site_settings.og_image %}
@@ -60,14 +60,14 @@
   <!-- Sticky Navigation -->
   <header class="site-header" id="site-header">
     <div class="container site-header__inner">
-      <a href="{% if not request.resolver_match or request.resolver_match.view_name == 'portfolio:home' %}#home{% else %}{% url 'portfolio:home' %}#home{% endif %}" class="brand-mark" aria-label="{{ site_settings.full_name|default:'Faith Akilor' }} Home">
+      <a href="{% if not request.resolver_match or request.resolver_match.view_name == 'portfolio:home' %}#home{% else %}{% url 'portfolio:home' %}#home{% endif %}" class="brand-mark" aria-label="{{ site_settings.full_name|default:'Faith Akiror' }} Home">
         {% if site_settings and site_settings.logo %}
-          <img src="{{ site_settings.logo.url }}" alt="{{ site_settings.full_name|default:'Faith Akilor' }}" class="brand-mark__img">
+          <img src="{{ site_settings.logo.url }}" alt="{{ site_settings.full_name|default:'Faith Akiror' }}" class="brand-mark__img">
         {% else %}
           <span class="brand-mark__monogram" aria-hidden="true">{{ site_settings.monogram|default:'FA' }}</span>
         {% endif %}
         <span class="brand-mark__text">
-          <span class="brand-mark__name">{{ site_settings.full_name|default:'Faith Akilor' }}</span>
+          <span class="brand-mark__name">{{ site_settings.full_name|default:'Faith Akiror' }}</span>
           <span class="brand-mark__role">Developer &amp; Designer</span>
         </span>
       </a>
@@ -149,7 +149,7 @@
       <div class="site-footer__brand">
         <div class="brand-mark brand-mark--footer">
           <span class="brand-mark__monogram" aria-hidden="true">{{ site_settings.monogram|default:'FA' }}</span>
-          <span class="brand-mark__name">{{ site_settings.full_name|default:'Faith Akilor' }}</span>
+          <span class="brand-mark__name">{{ site_settings.full_name|default:'Faith Akiror' }}</span>
         </div>
         <p class="site-footer__tagline">{{ site_settings.footer_tagline|default:'Building meaningful digital experiences through technology, design, and purpose.' }}</p>
         {% if site_settings and site_settings.footer_note %}
@@ -188,7 +188,7 @@
     </div>
 
     <div class="container site-footer__bottom">
-      <p>&copy; {% now "Y" %} {{ site_settings.copyright_text|default:'Faith Akilor. All rights reserved.' }}</p>
+      <p>&copy; {% now "Y" %} {{ site_settings.copyright_text|default:'Faith Akiror. All rights reserved.' }}</p>
       <p class="site-footer__craft">Powered by Python &amp; Django</p>
     </div>
   </footer>

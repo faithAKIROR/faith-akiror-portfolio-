@@ -22,7 +22,7 @@ from portfolio.models import (
 
 
 class Command(BaseCommand):
-    help = 'Seed Faith Akilor portfolio CMS with initial authentic database records.'
+    help = 'Seed Faith Akiror portfolio CMS with initial authentic database records.'
 
     def add_arguments(self, parser):
         parser.add_argument(
@@ -40,7 +40,7 @@ class Command(BaseCommand):
             SiteSettings.objects.update_or_create(
                 id=1,
                 defaults={
-                    'full_name': 'Faith Akilor',
+                    'full_name': 'Faith Akiror',
                     'professional_title': 'Full-Stack Developer | UI/UX Designer | Graphic Designer',
                     'location': 'Uganda',
                     'brand_statement': 'Building meaningful digital experiences through technology, design, and purpose.',
@@ -49,14 +49,14 @@ class Command(BaseCommand):
                     'accent_color': '#3D5A58',
                     'dark_surface_color': '#0E1116',
                     'light_surface_color': '#F7F5F0',
-                    'meta_title': 'Faith Akilor — Full-Stack Developer, UI/UX & Graphic Designer',
+                    'meta_title': 'Faith Akiror — Full-Stack Developer, UI/UX & Graphic Designer',
                     'meta_description': (
-                        'Portfolio of Faith Akilor, a Uganda-based Full-Stack Developer, '
+                        'Portfolio of Faith Akiror, a Uganda-based Full-Stack Developer, '
                         'UI/UX Designer, Graphic Designer, and Creative Technologist.'
                     ),
                     'footer_tagline': 'Building meaningful digital experiences through technology, design, and purpose.',
                     'footer_note': 'Based in Uganda · Available for international & remote opportunities.',
-                    'copyright_text': 'Faith Akilor. All rights reserved.',
+                    'copyright_text': 'Faith Akiror. All rights reserved.',
                     'contact_form_enabled': True,
                     'is_active': True,
                 },
@@ -84,7 +84,7 @@ class Command(BaseCommand):
             (
                 PageSection.SectionKey.HERO,
                 '',
-                'Hello, I’m Faith Akilor.',
+                'Hello, I’m Faith Akiror.',
                 '',
                 '',
                 1,
@@ -165,13 +165,13 @@ class Command(BaseCommand):
             HeroSection.objects.update_or_create(
                 id=1,
                 defaults={
-                    'greeting': 'Hello, I’m Faith Akilor.',
+                    'greeting': 'Hello, I’m Faith Akiror.',
                     'headline': '',
                     'introduction': (
                         'I build functional, beautiful, and meaningful digital experiences '
                         'by combining software development, user-centered design, and creativity.'
                     ),
-                    'portrait_alt': 'Portrait of Faith Akilor',
+                    'portrait_alt': 'Portrait of Faith Akiror',
                     'animation_type': HeroSection.AnimationType.TYPEWRITER,
                     'animation_speed_ms': 70,
                     'animation_pause_ms': 1800,
@@ -202,8 +202,8 @@ class Command(BaseCommand):
         # 5. CV Document (no fake file generated — ready for real PDF upload in Admin)
         if not CVDocument.objects.exists():
             CVDocument.objects.create(
-                title='Faith Akilor CV',
-                download_filename='Faith_Akilor_CV.pdf',
+                title='Faith Akiror CV',
+                download_filename='Faith_Akiror_CV.pdf',
                 button_label='Download My CV',
                 unavailable_message=(
                     'My CV PDF has not been uploaded yet or is currently being updated. '
@@ -236,7 +236,7 @@ class Command(BaseCommand):
                         'allowed me to turn that human-centered lens into real applications and interfaces.'
                     ),
                     'brand_statement': 'Building meaningful digital experiences through technology, design, and purpose.',
-                    'portrait_alt': 'Faith Akilor',
+                    'portrait_alt': 'Faith Akiror',
                     'is_active': True,
                 },
             )
@@ -627,4 +627,4 @@ class Command(BaseCommand):
                     is_visible=False,
                 )
 
-        self.stdout.write(self.style.SUCCESS('Successfully seeded Faith Akilor Portfolio CMS.'))
+        self.stdout.write(self.style.SUCCESS('Successfully seeded Faith Akiror Portfolio CMS.'))

@@ -37,7 +37,7 @@ def _split_csv(raw_text: str) -> list[str]:
 class SiteSettings(models.Model):
     """Global portfolio identity, branding, SEO, footer, and contact configuration."""
 
-    full_name = models.CharField(max_length=120, default='Faith Akilor')
+    full_name = models.CharField(max_length=120, default='Faith Akiror')
     professional_title = models.CharField(
         max_length=200,
         default='Full-Stack Developer | UI/UX Designer | Graphic Designer',
@@ -92,12 +92,12 @@ class SiteSettings(models.Model):
     # SEO & Open Graph
     meta_title = models.CharField(
         max_length=160,
-        default='Faith Akilor — Full-Stack Developer, UI/UX & Graphic Designer',
+        default='Faith Akiror — Full-Stack Developer, UI/UX & Graphic Designer',
     )
     meta_description = models.TextField(
         max_length=320,
         default=(
-            'Portfolio of Faith Akilor, a Uganda-based Full-Stack Developer, '
+            'Portfolio of Faith Akiror, a Uganda-based Full-Stack Developer, '
             'UI/UX Designer, Graphic Designer, and Creative Technologist.'
         ),
     )
@@ -121,7 +121,7 @@ class SiteSettings(models.Model):
     )
     copyright_text = models.CharField(
         max_length=160,
-        default='Faith Akilor. All rights reserved.',
+        default='Faith Akiror. All rights reserved.',
     )
 
     # Contact Settings
@@ -236,7 +236,7 @@ class HeroSection(models.Model):
         FADE = 'fade', 'Smooth Fade Transition'
         SLIDE = 'slide', 'Vertical Slide Transition'
 
-    greeting = models.CharField(max_length=140, default='Hello, I’m Faith Akilor.')
+    greeting = models.CharField(max_length=140, default='Hello, I’m Faith Akiror.')
     headline = models.CharField(
         max_length=200,
         blank=True,
@@ -253,9 +253,9 @@ class HeroSection(models.Model):
         blank=True,
         null=True,
         validators=[validate_image_size],
-        help_text='Upload Faith Akilor’s professional portrait photo.',
+        help_text='Upload Faith Akiror’s professional portrait photo.',
     )
-    portrait_alt = models.CharField(max_length=160, default='Portrait of Faith Akilor')
+    portrait_alt = models.CharField(max_length=160, default='Portrait of Faith Akiror')
     background_image = models.ImageField(
         upload_to='hero/',
         blank=True,
@@ -317,7 +317,7 @@ class AnimatedTitle(models.Model):
 class CVDocument(models.Model):
     """Uploaded CV PDF managed via Admin and served through a dedicated download endpoint."""
 
-    title = models.CharField(max_length=120, default='Faith Akilor CV')
+    title = models.CharField(max_length=120, default='Faith Akiror CV')
     cv_file = models.FileField(
         upload_to='cv/',
         blank=True,
@@ -327,7 +327,7 @@ class CVDocument(models.Model):
     )
     download_filename = models.CharField(
         max_length=120,
-        default='Faith_Akilor_CV.pdf',
+        default='Faith_Akiror_CV.pdf',
         help_text='Filename presented to visitors when downloading (must end in .pdf).',
     )
     button_label = models.CharField(max_length=60, default='Download My CV')
@@ -364,7 +364,7 @@ class CVDocument(models.Model):
 
     @property
     def safe_download_filename(self) -> str:
-        base = os.path.basename(self.download_filename or 'Faith_Akilor_CV.pdf')
+        base = os.path.basename(self.download_filename or 'Faith_Akiror_CV.pdf')
         if not base.lower().endswith('.pdf'):
             base += '.pdf'
         return base
@@ -399,7 +399,7 @@ class AboutSection(models.Model):
         validators=[validate_image_size],
         help_text='Optional secondary portrait or studio photo for the About section.',
     )
-    portrait_alt = models.CharField(max_length=160, default='Faith Akilor working on digital products')
+    portrait_alt = models.CharField(max_length=160, default='Faith Akiror working on digital products')
     is_active = models.BooleanField(default=True)
     updated_at = models.DateTimeField(auto_now=True)
 

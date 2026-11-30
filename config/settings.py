@@ -1,5 +1,5 @@
 """
-Django settings for Faith Akilor's portfolio & CMS.
+Django settings for Faith Akiror's portfolio & CMS.
 """
 
 import os

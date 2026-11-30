@@ -23,8 +23,8 @@ from .models import (
     SocialLink,
 )
 
-admin.site.site_header = 'Faith Akilor — Portfolio CMS'
-admin.site.site_title = 'Faith Akilor CMS'
+admin.site.site_header = 'Faith Akiror — Portfolio CMS'
+admin.site.site_title = 'Faith Akiror CMS'
 admin.site.index_title = 'Content Management Dashboard'
 
 

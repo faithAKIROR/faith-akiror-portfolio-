@@ -10,11 +10,11 @@
       <div class="about-visual" data-reveal>
         {% if about and about.portrait %}
           <figure class="about-portrait">
-            <img src="{{ about.portrait.url }}" alt="{{ about.portrait_alt|default:'Faith Akilor' }}" loading="lazy">
+            <img src="{{ about.portrait.url }}" alt="{{ about.portrait_alt|default:'Faith Akiror' }}" loading="lazy">
           </figure>
         {% elif hero and hero.portrait %}
           <figure class="about-portrait">
-            <img src="{{ hero.portrait.url }}" alt="{{ hero.portrait_alt|default:'Faith Akilor' }}" loading="lazy">
+            <img src="{{ hero.portrait.url }}" alt="{{ hero.portrait_alt|default:'Faith Akiror' }}" loading="lazy">
           </figure>
         {% else %}
           <div class="editorial-manifesto">
@@ -23,7 +23,7 @@
               {{ about.brand_statement|default:'Building meaningful digital experiences through technology, design, and purpose.' }}
             </blockquote>
             <div class="editorial-manifesto__meta">
-              <span>{{ site_settings.full_name|default:'Faith Akilor' }}</span>
+              <span>{{ site_settings.full_name|default:'Faith Akiror' }}</span>
               <span>{{ site_settings.location|default:'Uganda' }}</span>
             </div>
           </div>

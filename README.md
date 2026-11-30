@@ -11,7 +11,7 @@ A production-ready, database-driven personal portfolio and Content Management Sy
 - **100% Database-Driven CMS:** Edit global identity, brand colors, navigation items, section order/visibility, hero animated headlines, portrait, biography, experience timeline, professional development, projects, multi-image UI/UX mockups, skills, education/certifications, social links, and contact settings directly in Django Admin without touching source code.
 - **UI/UX & Digital Product Design Showcase:** Dedicated showcase supporting mobile device mockups (iOS/Android), desktop browser previews, problem/process/solution case studies, multi-screenshot galleries, and Figma prototype links.
 - **Project Portfolio & Category Filtering:** Supports all 8 project categories (*Mobile App Design*, *Web App Design*, *Website Design*, *UI/UX Case Study*, *Dashboard Design*, *Graphic Design*, *Branding and Visual Identity*, *Full-Stack Development*) with instant filtering and dedicated case study detail pages (`/projects/<slug>/`), plus read-only DRF endpoints (`/api/v1/projects/`).
-- **Genuine CV PDF Download System:** Upload or replace the CV PDF via Django Admin. Validates real PDF headers (`%PDF-`), verifies file existence before serving, streams with `Content-Type: application/pdf` and `Faith_Akilor_CV.pdf` download filename, and displays a helpful message if no PDF is uploaded yet.
+- **Genuine CV PDF Download System:** Upload or replace the CV PDF via Django Admin. Validates real PDF headers (`%PDF-`), verifies file existence before serving, streams with `Content-Type: application/pdf` and `Faith_Akiror_CV.pdf` download filename, and displays a helpful message if no PDF is uploaded yet.
 - **Secure Contact Form:** Server-side validation, CSRF protection, honeypot spam protection, IP rate limiting, database persistence (`ContactMessage`), and environment-configured email delivery.
 - **Draft & Preview Workflow:** Mark projects, experiences, or education items as *Draft* and preview them safely when logged in as staff via `?preview=1`.
 - **SEO & Accessibility:** Semantic HTML5, keyboard navigation, `prefers-reduced-motion` support, Open Graph metadata, JSON-LD structured data, dynamic `/sitemap.xml`, and `/robots.txt`.
@@ -107,9 +107,9 @@ Log in at `/studio-admin/` using your superuser account:
 
 ### Upload or Replace Your CV PDF
 1. Go to **CV Management** (`CVDocument`).
-2. Open **Faith Akilor CV**.
+2. Open **Faith Akiror CV**.
 3. Upload your real `.pdf` file in **Cv file** (non-PDF or empty files are rejected automatically).
-4. Confirm **Download filename** (e.g., `Faith_Akilor_CV.pdf`), ensure **Is visible** and **Is active** are checked, and click **Save**.
+4. Confirm **Download filename** (e.g., `Faith_Akiror_CV.pdf`), ensure **Is visible** and **Is active** are checked, and click **Save**.
 5. Click **Test Download** in the admin row or test `/cv/download/` on the public site.
 
 ### Add Your Real Social Links & Contact Email
