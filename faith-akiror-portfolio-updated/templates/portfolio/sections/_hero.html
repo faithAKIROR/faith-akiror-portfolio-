@@ -1,0 +1,117 @@
+{% load static %}
+<section
+  class="hero {% if hero.enable_background_animation %}hero--animated{% endif %}"
+  id="home"
+  aria-label="Hero introduction"
+  {% if hero and hero.background_image %}style="--hero-bg-image: url('{{ hero.background_image.url }}');"{% endif %}
+>
+  <div class="hero__backdrop" aria-hidden="true">
+    <div class="hero__grid"></div>
+    <div class="hero__orb hero__orb--one"></div>
+    <div class="hero__orb hero__orb--two"></div>
+  </div>
+
+  <div class="container hero__inner">
+    <div class="hero__content" data-reveal>
+      <div class="hero__meta">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span>{{ site_settings.location|default:'Uganda' }} · {{ site_settings.professional_title|default:'Full-Stack Developer | UI/UX Designer | Graphic Designer' }}</span>
+      </div>
+
+      <h1 class="hero__greeting">
+        {{ hero.greeting|default:"Hello, I’m Faith Akilor." }}
+      </h1>
+
+      {% if hero and hero.headline %}
+        <p class="hero__static-headline">{{ hero.headline }}</p>
+      {% endif %}
+
+      <div class="hero__role-line" aria-live="polite">
+        <span class="hero__role-prefix">Crafting digital work as a</span>
+        <span
+          class="hero__typed"
+          id="hero-typed"
+          data-animation-type="{{ hero.animation_type|default:'typewriter' }}"
+          data-speed="{{ hero.animation_speed_ms|default:70 }}"
+          data-pause="{{ hero.animation_pause_ms|default:1800 }}"
+        >{{ animated_titles.0|default:'Full-Stack Developer' }}</span><span class="hero__cursor" aria-hidden="true">|</span>
+      </div>
+
+      {{ animated_titles|json_script:"animated-titles-data" }}
+
+      <p class="hero__intro">
+        {{ hero.introduction|default:'I build functional, beautiful, and meaningful digital experiences by combining software development, user-centered design, and creativity.' }}
+      </p>
+
+      <div class="hero__actions">
+        {% if not hero or hero.show_primary_button %}
+          <a href="{{ hero.primary_button_link|default:'#projects' }}" class="btn btn--primary">
+            <span>{{ hero.primary_button_text|default:'View My Projects' }}</span>
+            <i data-lucide="arrow-down-right" aria-hidden="true"></i>
+          </a>
+        {% endif %}
+
+        {% if not hero or hero.show_secondary_button %}
+          {% if not cv_document or cv_document.is_visible %}
+            <a
+              href="{% url 'portfolio:cv_download' %}"
+              class="btn btn--outline-light"
+              {% if cv_document and cv_document.is_available %}download{% endif %}
+            >
+              <i data-lucide="download" aria-hidden="true"></i>
+              <span>{{ hero.secondary_button_text|default:'Download My CV' }}</span>
+            </a>
+          {% endif %}
+        {% endif %}
+      </div>
+
+      {% if not hero or hero.show_social_links %}
+        {% if social_links %}
+          <div class="hero__socials" aria-label="Professional profiles">
+            {% for social in social_links %}
+              <a
+                href="{{ social.url }}"
+                class="hero__social-link"
+                aria-label="{{ social.label }}"
+                {% if social.url|slice:':4' == 'http' %}target="_blank" rel="noopener noreferrer"{% endif %}
+              >
+                <i data-lucide="{{ social.icon_name|default:'external-link' }}" aria-hidden="true"></i>
+                <span>{{ social.label }}</span>
+              </a>
+            {% endfor %}
+          </div>
+        {% endif %}
+      {% endif %}
+    </div>
+
+    <div class="hero__visual" data-reveal data-parallax="0.06">
+      <div class="portrait-frame">
+        <div class="portrait-frame__accent" aria-hidden="true"></div>
+        {% if hero and hero.portrait %}
+          <img
+            src="{{ hero.portrait.url }}"
+            alt="{{ hero.portrait_alt|default:'Portrait of Faith Akilor' }}"
+            class="portrait-frame__img"
+            loading="eager"
+          >
+        {% else %}
+          <div class="portrait-frame__studio" role="img" aria-label="{{ hero.portrait_alt|default:'Portrait frame for Faith Akilor' }}">
+            <span class="portrait-frame__monogram">{{ site_settings.monogram|default:'FA' }}</span>
+            <span class="portrait-frame__label">{{ site_settings.full_name|default:'Faith Akilor' }}</span>
+            <span class="portrait-frame__sub">Software · UI/UX · Brand Craft</span>
+          </div>
+        {% endif %}
+        <div class="portrait-frame__caption">
+          <span class="portrait-frame__quote">“{{ site_settings.brand_statement|default:'Building meaningful digital experiences through technology, design, and purpose.' }}”</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <a href="#about" class="scroll-indicator" aria-label="Scroll to About Me section">
+    <span class="scroll-indicator__text">Scroll</span>
+    <span class="scroll-indicator__track" aria-hidden="true">
+      <span class="scroll-indicator__thumb"></span>
+    </span>
+  </a>
+</section>

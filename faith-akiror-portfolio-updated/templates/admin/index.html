@@ -1,0 +1,17 @@
+{% extends "admin/index.html" %}
+
+{% block content %}
+<div style="margin-bottom: 20px; padding: 16px 20px; border-radius: 8px; background: #141923; color: #f7f5f0; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;">
+  <div>
+    <h2 style="margin: 0 0 4px; font-size: 16px; color: #f7f5f0;">Faith Akilor Portfolio CMS</h2>
+    <p style="margin: 0; font-size: 13px; color: #cbd5e1;">Edit sections, reorder entries, upload your portrait &amp; CV PDF, or preview draft projects live.</p>
+  </div>
+  <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+    <a href="{% url 'portfolio:home' %}" target="_blank" style="padding: 8px 14px; border-radius: 6px; background: #C86D51; color: #fff; text-decoration: none; font-weight: 600; font-size: 13px;">View Live Site</a>
+    <a href="{% url 'portfolio:home' %}?preview=1" target="_blank" style="padding: 8px 14px; border-radius: 6px; background: #263042; color: #fff; text-decoration: none; font-weight: 600; font-size: 13px;">Preview Drafts</a>
+    <a href="{% url 'admin:portfolio_cvdocument_changelist' %}" style="padding: 8px 14px; border-radius: 6px; background: #263042; color: #fff; text-decoration: none; font-weight: 600; font-size: 13px;">Manage CV PDF</a>
+    <a href="{% url 'admin:portfolio_herosection_changelist' %}" style="padding: 8px 14px; border-radius: 6px; background: #263042; color: #fff; text-decoration: none; font-weight: 600; font-size: 13px;">Upload Portrait</a>
+  </div>
+</div>
+{{ block.super }}
+{% endblock %}

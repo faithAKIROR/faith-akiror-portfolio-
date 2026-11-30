@@ -1,0 +1,180 @@
+<section class="section section--dark" id="design" aria-labelledby="design-heading">
+  <div class="container">
+    <div class="section-header section-header--dark" data-reveal>
+      {% if sec.eyebrow %}<p class="eyebrow">{{ sec.eyebrow }}</p>{% endif %}
+      <h2 class="section-title" id="design-heading">{{ sec.heading|default:'UI/UX & Digital Product Design' }}</h2>
+      {% if sec.description %}<p class="section-subtitle">{{ sec.description }}</p>{% endif %}
+    </div>
+
+    <!-- Multidisciplinary Design Capabilities Strip -->
+    <div class="design-disciplines" data-reveal>
+      <div class="discipline-chip"><i data-lucide="smartphone" aria-hidden="true"></i><span>Android &amp; iOS App UI/UX</span></div>
+      <div class="discipline-chip"><i data-lucide="monitor" aria-hidden="true"></i><span>Web Apps &amp; Dashboards</span></div>
+      <div class="discipline-chip"><i data-lucide="git-branch" aria-hidden="true"></i><span>User Flows &amp; Architecture</span></div>
+      <div class="discipline-chip"><i data-lucide="pen-tool" aria-hidden="true"></i><span>Wireframing &amp; Figma Prototypes</span></div>
+      <div class="discipline-chip"><i data-lucide="component" aria-hidden="true"></i><span>Design Systems &amp; Accessibility</span></div>
+      <div class="discipline-chip"><i data-lucide="palette" aria-hidden="true"></i><span>Graphic Design &amp; Visual Identity</span></div>
+    </div>
+
+    <!-- Showcase Cards with Device Mockups & Case Study Summaries -->
+    <div class="design-showcase-list">
+      {% for project in design_projects %}
+        <article class="design-showcase-card" data-reveal>
+          <div class="design-showcase-card__visual">
+            {% if project.device_frame == 'mobile' or project.device_frame == 'both' %}
+              <div class="device-stage device-stage--mobile">
+                <div class="phone-mockup" aria-label="{{ project.name }} mobile interface preview">
+                  <div class="phone-mockup__notch" aria-hidden="true"></div>
+                  <div class="phone-mockup__screen">
+                    {% with first_media=project.media_items.first %}
+                      {% if first_media %}
+                        <img
+                          src="{{ first_media.image.url }}"
+                          alt="{{ first_media.title }}"
+                          class="lightbox-trigger"
+                          data-lightbox-src="{{ first_media.image.url }}"
+                          data-lightbox-caption="{{ project.name }} — {{ first_media.title }}"
+                          loading="lazy"
+                        >
+                      {% elif project.cover_image %}
+                        <img
+                          src="{{ project.cover_image.url }}"
+                          alt="{{ project.cover_alt|default:project.name }}"
+                          class="lightbox-trigger"
+                          data-lightbox-src="{{ project.cover_image.url }}"
+                          data-lightbox-caption="{{ project.name }}"
+                          loading="lazy"
+                        >
+                      {% else %}
+                        <div class="mockup-blueprint mockup-blueprint--mobile">
+                          <span class="mockup-blueprint__tag">{{ project.primary_category.name }}</span>
+                          <strong>{{ project.name }}</strong>
+                          <span>Mobile UI · User Flow · Prototype</span>
+                          <div class="mockup-blueprint__wire" aria-hidden="true">
+                            <span></span><span></span><span></span>
+                          </div>
+                        </div>
+                      {% endif %}
+                    {% endwith %}
+                  </div>
+                </div>
+              </div>
+            {% else %}
+              <div class="device-stage device-stage--desktop">
+                <div class="browser-mockup" aria-label="{{ project.name }} web interface preview">
+                  <div class="browser-mockup__bar" aria-hidden="true">
+                    <span></span><span></span><span></span>
+                    <small>{{ project.slug }}.design</small>
+                  </div>
+                  <div class="browser-mockup__screen">
+                    {% with first_media=project.media_items.first %}
+                      {% if project.cover_image %}
+                        <img
+                          src="{{ project.cover_image.url }}"
+                          alt="{{ project.cover_alt|default:project.name }}"
+                          class="lightbox-trigger"
+                          data-lightbox-src="{{ project.cover_image.url }}"
+                          data-lightbox-caption="{{ project.name }}"
+                          loading="lazy"
+                        >
+                      {% elif first_media %}
+                        <img
+                          src="{{ first_media.image.url }}"
+                          alt="{{ first_media.title }}"
+                          class="lightbox-trigger"
+                          data-lightbox-src="{{ first_media.image.url }}"
+                          data-lightbox-caption="{{ project.name }} — {{ first_media.title }}"
+                          loading="lazy"
+                        >
+                      {% else %}
+                        <div class="mockup-blueprint mockup-blueprint--desktop">
+                          <span class="mockup-blueprint__tag">{{ project.primary_category.name }}</span>
+                          <strong>{{ project.name }}</strong>
+                          <p>{{ project.short_description }}</p>
+                          <div class="mockup-blueprint__cols" aria-hidden="true">
+                            <div></div><div></div><div></div>
+                          </div>
+                        </div>
+                      {% endif %}
+                    {% endwith %}
+                  </div>
+                </div>
+              </div>
+            {% endif %}
+
+            {% if project.media_items.all %}
+              <div class="design-thumbs" aria-label="Additional screens for {{ project.name }}">
+                {% for media in project.media_items.all|slice:":4" %}
+                  <button
+                    type="button"
+                    class="design-thumb lightbox-trigger"
+                    data-lightbox-src="{{ media.image.url }}"
+                    data-lightbox-caption="{{ project.name }} — {{ media.title }}"
+                    aria-label="Inspect {{ media.title }}"
+                  >
+                    <img src="{{ media.image.url }}" alt="{{ media.title }}" loading="lazy">
+                  </button>
+                {% endfor %}
+              </div>
+            {% endif %}
+          </div>
+
+          <div class="design-showcase-card__content">
+            <div class="design-showcase-card__meta">
+              <span class="badge badge--accent">{{ project.primary_category.name }}</span>
+              <span class="badge badge--dark-outline">{{ project.get_project_status_display }}</span>
+            </div>
+            <h3 class="design-showcase-card__title">{{ project.name }}</h3>
+            <p class="design-showcase-card__summary">{{ project.short_description }}</p>
+
+            {% if project.problem_statement or project.design_process or project.design_solution %}
+              <dl class="ux-breakdown">
+                {% if project.problem_statement %}
+                  <div class="ux-breakdown__row">
+                    <dt>Problem</dt>
+                    <dd>{{ project.problem_statement }}</dd>
+                  </div>
+                {% endif %}
+                {% if project.design_process %}
+                  <div class="ux-breakdown__row">
+                    <dt>Process</dt>
+                    <dd>{{ project.design_process }}</dd>
+                  </div>
+                {% endif %}
+                {% if project.design_solution %}
+                  <div class="ux-breakdown__row">
+                    <dt>Solution</dt>
+                    <dd>{{ project.design_solution }}</dd>
+                  </div>
+                {% endif %}
+              </dl>
+            {% endif %}
+
+            {% if project.technologies_list %}
+              <div class="tag-row tag-row--dark">
+                {% for tech in project.technologies_list %}
+                  <span class="tech-tag tech-tag--dark">{{ tech }}</span>
+                {% endfor %}
+              </div>
+            {% endif %}
+
+            <div class="design-showcase-card__actions">
+              <a href="{{ project.get_absolute_url }}" class="btn btn--primary btn--sm">
+                <span>View Case Study</span>
+                <i data-lucide="arrow-right" aria-hidden="true"></i>
+              </a>
+              {% if project.figma_url %}
+                <a href="{{ project.figma_url }}" target="_blank" rel="noopener noreferrer" class="btn btn--outline-light btn--sm">
+                  <i data-lucide="figma" aria-hidden="true"></i>
+                  <span>Figma Prototype</span>
+                </a>
+              {% endif %}
+            </div>
+          </div>
+        </article>
+      {% empty %}
+        <p class="empty-note empty-note--dark">UI/UX and design showcase projects can be marked as Design Showcase in Django Admin.</p>
+      {% endfor %}
+    </div>
+  </div>
+</section>

@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block extra_head %}
+  {{ structured_data|json_script:"person-jsonld" }}
+  <script>
+    (function () {
+      const el = document.getElementById('person-jsonld');
+      if (el) {
+        el.type = 'application/ld+json';
+      }
+    })();
+  </script>
+{% endblock %}
+
+{% block content %}
+  {% if page_sections %}
+    {% for sec in page_sections %}
+      {% if sec.key == 'hero' %}
+        {% include "portfolio/sections/_hero.html" with sec=sec %}
+      {% elif sec.key == 'about' %}
+        {% include "portfolio/sections/_about.html" with sec=sec %}
+      {% elif sec.key == 'experience' %}
+        {% include "portfolio/sections/_experience.html" with sec=sec %}
+      {% elif sec.key == 'design' %}
+        {% include "portfolio/sections/_design.html" with sec=sec %}
+      {% elif sec.key == 'projects' %}
+        {% include "portfolio/sections/_projects.html" with sec=sec %}
+      {% elif sec.key == 'skills' %}
+        {% include "portfolio/sections/_skills.html" with sec=sec %}
+      {% elif sec.key == 'education' %}
+        {% include "portfolio/sections/_education.html" with sec=sec %}
+      {% elif sec.key == 'contact' %}
+        {% include "portfolio/sections/_contact.html" with sec=sec %}
+      {% endif %}
+    {% endfor %}
+  {% else %}
+    {% include "portfolio/sections/_hero.html" %}
+    {% include "portfolio/sections/_about.html" %}
+    {% include "portfolio/sections/_experience.html" %}
+    {% include "portfolio/sections/_design.html" %}
+    {% include "portfolio/sections/_projects.html" %}
+    {% include "portfolio/sections/_skills.html" %}
+    {% include "portfolio/sections/_education.html" %}
+    {% include "portfolio/sections/_contact.html" %}
+  {% endif %}
+{% endblock %}

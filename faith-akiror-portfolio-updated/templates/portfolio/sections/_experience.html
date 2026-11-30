@@ -1,0 +1,111 @@
+<section class="section section--stone" id="experience" aria-labelledby="experience-heading">
+  <div class="container">
+    <div class="section-header" data-reveal>
+      {% if sec.eyebrow %}<p class="eyebrow">{{ sec.eyebrow }}</p>{% endif %}
+      <h2 class="section-title" id="experience-heading">{{ sec.heading|default:'Experience & Professional Development' }}</h2>
+      {% if sec.description %}<p class="section-subtitle">{{ sec.description }}</p>{% endif %}
+    </div>
+
+    <div class="experience-layout">
+      <!-- Work Experience Track -->
+      <div class="experience-column" data-reveal>
+        <div class="experience-column__header">
+          <i data-lucide="briefcase" aria-hidden="true"></i>
+          <h3>Professional Experience</h3>
+        </div>
+
+        <div class="timeline">
+          {% for exp in work_experiences %}
+            <article class="timeline-item">
+              <div class="timeline-item__marker" aria-hidden="true"></div>
+              <div class="timeline-card">
+                <div class="timeline-card__top">
+                  <div>
+                    <h4 class="timeline-card__role">{{ exp.job_title }}</h4>
+                    <p class="timeline-card__company">
+                      {{ exp.company }}
+                      {% if exp.location %}<span class="timeline-card__loc">· {{ exp.location }}</span>{% endif %}
+                    </p>
+                  </div>
+                  <div class="timeline-card__badges">
+                    {% if exp.date_range_display %}
+                      <span class="badge badge--neutral">{{ exp.date_range_display }}</span>
+                    {% endif %}
+                    <span class="badge badge--outline">{{ exp.get_employment_type_display }}</span>
+                  </div>
+                </div>
+
+                {% if exp.summary %}
+                  <p class="timeline-card__summary">{{ exp.summary }}</p>
+                {% endif %}
+
+                {% if exp.responsibilities_list %}
+                  <ul class="timeline-card__list">
+                    {% for item in exp.responsibilities_list %}
+                      <li>{{ item }}</li>
+                    {% endfor %}
+                  </ul>
+                {% endif %}
+
+                {% if exp.achievements_list %}
+                  <div class="timeline-card__achievements">
+                    <strong>Key Highlights</strong>
+                    <ul class="timeline-card__list">
+                      {% for item in exp.achievements_list %}
+                        <li>{{ item }}</li>
+                      {% endfor %}
+                    </ul>
+                  </div>
+                {% endif %}
+
+                {% if exp.technologies_list %}
+                  <div class="tag-row">
+                    {% for tech in exp.technologies_list %}
+                      <span class="tech-tag">{{ tech }}</span>
+                    {% endfor %}
+                  </div>
+                {% endif %}
+              </div>
+            </article>
+          {% empty %}
+            <p class="empty-note">Experience entries can be added in the CMS admin dashboard.</p>
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- Professional Development Track -->
+      <div class="experience-column" data-reveal>
+        <div class="experience-column__header">
+          <i data-lucide="compass" aria-hidden="true"></i>
+          <h3>Professional Development &amp; Training</h3>
+        </div>
+
+        <div class="dev-stack">
+          {% for dev in dev_experiences %}
+            <article class="dev-card">
+              <div class="dev-card__header">
+                <h4 class="dev-card__title">{{ dev.job_title }}</h4>
+                {% if dev.date_range_display %}
+                  <span class="badge badge--neutral">{{ dev.date_range_display }}</span>
+                {% endif %}
+              </div>
+              <p class="dev-card__org">{{ dev.company }}</p>
+              {% if dev.summary %}
+                <p class="dev-card__summary">{{ dev.summary }}</p>
+              {% endif %}
+              {% if dev.responsibilities_list %}
+                <ul class="dev-card__list">
+                  {% for item in dev.responsibilities_list %}
+                    <li>{{ item }}</li>
+                  {% endfor %}
+                </ul>
+              {% endif %}
+            </article>
+          {% empty %}
+            <p class="empty-note">Professional development entries can be added in the CMS admin dashboard.</p>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,182 @@
+{% extends "base.html" %}
+
+{% block title %}{{ project.name }} — {{ site_settings.full_name|default:'Faith Akilor' }}{% endblock %}
+{% block meta_description %}{{ project.short_description }}{% endblock %}
+{% block og_title %}{{ project.name }} — Portfolio Case Study{% endblock %}
+{% block og_description %}{{ project.short_description }}{% endblock %}
+
+{% block extra_head %}
+  {{ structured_data|json_script:"project-jsonld" }}
+  <script>
+    (function () {
+      const el = document.getElementById('project-jsonld');
+      if (el) {
+        el.type = 'application/ld+json';
+      }
+    })();
+  </script>
+{% endblock %}
+
+{% block content %}
+<article class="case-study">
+  <header class="case-study__hero">
+    <div class="container">
+      <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <a href="{% url 'portfolio:home' %}">Home</a>
+        <span aria-hidden="true">/</span>
+        <a href="{% url 'portfolio:home' %}#projects">Projects</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">{{ project.name }}</span>
+      </nav>
+
+      <div class="case-study__meta">
+        {% for cat_name in project.all_category_names %}
+          <span class="badge badge--accent">{{ cat_name }}</span>
+        {% endfor %}
+        <span class="badge badge--dark-outline">{{ project.get_project_status_display }}</span>
+      </div>
+
+      <h1 class="case-study__title">{{ project.name }}</h1>
+      <p class="case-study__lead">{{ project.short_description }}</p>
+
+      <div class="case-study__actions">
+        {% if project.live_demo_url %}
+          <a href="{{ project.live_demo_url }}" target="_blank" rel="noopener noreferrer" class="btn btn--primary">
+            <span>Visit Live Project</span>
+            <i data-lucide="external-link" aria-hidden="true"></i>
+          </a>
+        {% endif %}
+        {% if project.github_url %}
+          <a href="{{ project.github_url }}" target="_blank" rel="noopener noreferrer" class="btn btn--outline-light">
+            <i data-lucide="github" aria-hidden="true"></i>
+            <span>View Source on GitHub</span>
+          </a>
+        {% endif %}
+        {% if project.figma_url %}
+          <a href="{{ project.figma_url }}" target="_blank" rel="noopener noreferrer" class="btn btn--outline-light">
+            <i data-lucide="figma" aria-hidden="true"></i>
+            <span>Open Figma Prototype</span>
+          </a>
+        {% endif %}
+      </div>
+    </div>
+  </header>
+
+  <section class="section section--light">
+    <div class="container case-study__body">
+      {% if project.cover_image %}
+        <figure class="case-study__cover">
+          <img
+            src="{{ project.cover_image.url }}"
+            alt="{{ project.cover_alt|default:project.name }}"
+            class="lightbox-trigger"
+            data-lightbox-src="{{ project.cover_image.url }}"
+            data-lightbox-caption="{{ project.name }}"
+          >
+        </figure>
+      {% endif %}
+
+      <div class="case-study__grid">
+        <div class="case-study__main">
+          <h2>Project Overview</h2>
+          <p class="case-study__prose">{{ project.detailed_description|linebreaksbr }}</p>
+
+          {% if project.problem_statement %}
+            <h3>Problem Statement</h3>
+            <p class="case-study__prose">{{ project.problem_statement|linebreaksbr }}</p>
+          {% endif %}
+
+          {% if project.design_process %}
+            <h3>Design &amp; Engineering Process</h3>
+            <p class="case-study__prose">{{ project.design_process|linebreaksbr }}</p>
+          {% endif %}
+
+          {% if project.design_solution %}
+            <h3>Solution Delivered</h3>
+            <p class="case-study__prose">{{ project.design_solution|linebreaksbr }}</p>
+          {% endif %}
+
+          {% if project.case_study %}
+            <h3>Extended Case Study</h3>
+            <p class="case-study__prose">{{ project.case_study|linebreaksbr }}</p>
+          {% endif %}
+        </div>
+
+        <aside class="case-study__sidebar">
+          <div class="spec-card">
+            <h3>Project Specifications</h3>
+            <dl>
+              <div>
+                <dt>Primary Category</dt>
+                <dd>{{ project.primary_category.name }}</dd>
+              </div>
+              <div>
+                <dt>Status</dt>
+                <dd>{{ project.get_project_status_display }}</dd>
+              </div>
+              <div>
+                <dt>Technologies &amp; Tools</dt>
+                <dd>
+                  <div class="tag-row">
+                    {% for tech in project.technologies_list %}
+                      <span class="tech-tag">{{ tech }}</span>
+                    {% endfor %}
+                  </div>
+                </dd>
+              </div>
+            </dl>
+          </div>
+        </aside>
+      </div>
+
+      {% if project.media_items.all %}
+        <div class="case-study__gallery">
+          <h2>Screens, Mockups &amp; Design Artifacts</h2>
+          <div class="gallery-grid">
+            {% for media in project.media_items.all %}
+              <figure class="gallery-card gallery-card--{{ media.media_type }}">
+                <div class="gallery-card__frame">
+                  <img
+                    src="{{ media.image.url }}"
+                    alt="{{ media.title }}"
+                    class="lightbox-trigger"
+                    data-lightbox-src="{{ media.image.url }}"
+                    data-lightbox-caption="{{ media.title }}{% if media.caption %} — {{ media.caption }}{% endif %}"
+                    loading="lazy"
+                  >
+                </div>
+                <figcaption>
+                  <span class="badge badge--neutral">{{ media.get_media_type_display }}</span>
+                  <strong>{{ media.title }}</strong>
+                  {% if media.caption %}<span>{{ media.caption }}</span>{% endif %}
+                </figcaption>
+              </figure>
+            {% endfor %}
+          </div>
+        </div>
+      {% endif %}
+
+      {% if related_projects %}
+        <div class="case-study__related">
+          <h2>More Projects</h2>
+          <div class="projects-grid">
+            {% for rel in related_projects %}
+              <article class="project-card">
+                <div class="project-card__body">
+                  <span class="badge badge--primary">{{ rel.primary_category.name }}</span>
+                  <h3 class="project-card__title"><a href="{{ rel.get_absolute_url }}">{{ rel.name }}</a></h3>
+                  <p class="project-card__desc">{{ rel.short_description }}</p>
+                  <a href="{{ rel.get_absolute_url }}" class="project-card__link">
+                    <span>Explore Project</span>
+                    <i data-lucide="arrow-up-right" aria-hidden="true"></i>
+                  </a>
+                </div>
+              </article>
+            {% endfor %}
+          </div>
+        </div>
+      {% endif %}
+    </div>
+  </section>
+</article>
+{% endblock %}

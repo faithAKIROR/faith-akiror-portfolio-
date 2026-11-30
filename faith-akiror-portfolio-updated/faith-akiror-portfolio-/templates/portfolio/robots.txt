@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: {{ admin_url }}
+
+Sitemap: {{ sitemap_url }}

@@ -1,0 +1,118 @@
+<section class="section section--dark" id="contact" aria-labelledby="contact-heading">
+  <div class="container">
+    <div class="contact-layout">
+      <div class="contact-info" data-reveal>
+        {% if sec.eyebrow %}<p class="eyebrow">{{ sec.eyebrow }}</p>{% endif %}
+        <h2 class="section-title section-title--light" id="contact-heading">{{ sec.heading|default:'Let’s Build Something Meaningful' }}</h2>
+        <p class="contact-info__copy">
+          {{ sec.description|default:'Available for full-stack software engineering, UI/UX product design, and creative technology collaborations.' }}
+        </p>
+
+        <div class="contact-channels">
+          <div class="contact-channel">
+            <span class="contact-channel__icon" aria-hidden="true"><i data-lucide="map-pin"></i></span>
+            <div>
+              <span class="contact-channel__label">Location</span>
+              <span class="contact-channel__val">{{ site_settings.location|default:'Uganda' }} · Remote &amp; International</span>
+            </div>
+          </div>
+
+          {% if site_settings and site_settings.contact_email %}
+            <div class="contact-channel">
+              <span class="contact-channel__icon" aria-hidden="true"><i data-lucide="mail"></i></span>
+              <div>
+                <span class="contact-channel__label">Email</span>
+                <a href="mailto:{{ site_settings.contact_email }}" class="contact-channel__val">{{ site_settings.contact_email }}</a>
+              </div>
+            </div>
+          {% endif %}
+
+          {% if site_settings and site_settings.whatsapp_clean_url %}
+            <div class="contact-channel">
+              <span class="contact-channel__icon" aria-hidden="true"><i data-lucide="message-circle"></i></span>
+              <div>
+                <span class="contact-channel__label">WhatsApp</span>
+                <a href="{{ site_settings.whatsapp_clean_url }}" target="_blank" rel="noopener noreferrer" class="contact-channel__val">{{ site_settings.whatsapp_number }}</a>
+              </div>
+            </div>
+          {% endif %}
+        </div>
+
+        {% if social_links %}
+          <div class="contact-socials">
+            <p class="contact-socials__label">Social &amp; Code Profiles</p>
+            <div class="social-pills">
+              {% for social in social_links %}
+                <a
+                  href="{{ social.url }}"
+                  class="social-pill"
+                  {% if social.url|slice:':4' == 'http' %}target="_blank" rel="noopener noreferrer"{% endif %}
+                >
+                  <i data-lucide="{{ social.icon_name|default:'external-link' }}" aria-hidden="true"></i>
+                  <span>{{ social.label }}</span>
+                </a>
+              {% endfor %}
+            </div>
+          </div>
+        {% endif %}
+      </div>
+
+      <div class="contact-form-wrap" data-reveal>
+        {% if not site_settings or site_settings.contact_form_enabled %}
+          <form method="post" action="{% url 'portfolio:home' %}#contact" class="contact-form" id="contact-form" novalidate>
+            {% csrf_token %}
+
+            <div class="form-status" id="contact-form-status" role="status" aria-live="polite"></div>
+
+            {% if contact_form.non_field_errors %}
+              <div class="form-alert form-alert--error">
+                {{ contact_form.non_field_errors }}
+              </div>
+            {% endif %}
+
+            <div class="form-row">
+              <div class="form-field">
+                <label for="{{ contact_form.name.id_for_label }}">Your Name</label>
+                {{ contact_form.name }}
+                {% if contact_form.name.errors %}<span class="field-error">{{ contact_form.name.errors.0 }}</span>{% endif %}
+              </div>
+
+              <div class="form-field">
+                <label for="{{ contact_form.email.id_for_label }}">Email Address</label>
+                {{ contact_form.email }}
+                {% if contact_form.email.errors %}<span class="field-error">{{ contact_form.email.errors.0 }}</span>{% endif %}
+              </div>
+            </div>
+
+            <div class="form-field">
+              <label for="{{ contact_form.subject.id_for_label }}">Subject</label>
+              {{ contact_form.subject }}
+              {% if contact_form.subject.errors %}<span class="field-error">{{ contact_form.subject.errors.0 }}</span>{% endif %}
+            </div>
+
+            <div class="form-field">
+              <label for="{{ contact_form.message.id_for_label }}">Message</label>
+              {{ contact_form.message }}
+              {% if contact_form.message.errors %}<span class="field-error">{{ contact_form.message.errors.0 }}</span>{% endif %}
+            </div>
+
+            <!-- Spam honeypot field -->
+            <div class="hp-field" aria-hidden="true">
+              <label for="{{ contact_form.website.id_for_label }}">Website</label>
+              {{ contact_form.website }}
+            </div>
+
+            <button type="submit" class="btn btn--primary btn--block" id="contact-submit-btn">
+              <span>Send Message</span>
+              <i data-lucide="send" aria-hidden="true"></i>
+            </button>
+          </form>
+        {% else %}
+          <div class="contact-disabled">
+            <p>Direct messaging via form is currently paused. Please reach out using the contact links provided.</p>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
