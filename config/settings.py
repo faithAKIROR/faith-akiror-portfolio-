@@ -175,3 +175,28 @@ if not DEBUG and not TESTING:
 
 FILE_UPLOAD_MAX_MEMORY_SIZE = 10 * 1024 * 1024  # 10 MB
 DATA_UPLOAD_MAX_MEMORY_SIZE = 10 * 1024 * 1024
+
+# Print server-side errors (with full tracebacks) to stderr, so they appear in
+# the Render logs even when DEBUG is False. Responses are unchanged.
+LOGGING = {
+    'version': 1,
+    'disable_existing_loggers': False,
+    'handlers': {
+        'console_errors': {
+            'class': 'logging.StreamHandler',
+            'stream': 'ext://sys.stderr',
+        },
+    },
+    'loggers': {
+        'django.request': {
+            'handlers': ['console_errors'],
+            'level': 'ERROR',
+            'propagate': True,
+        },
+        'django.server': {
+            'handlers': ['console_errors'],
+            'level': 'ERROR',
+            'propagate': False,
+        },
+    },
+}
