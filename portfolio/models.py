@@ -66,27 +66,27 @@ class SiteSettings(models.Model):
     # Editable Brand Colors
     primary_color = models.CharField(
         max_length=7,
-        default='#C86D51',
+        default='#7EFC9F',
         validators=[validate_hex_color],
-        help_text='Primary accent color (hex, e.g. #C86D51).',
+        help_text='Primary accent colour (hex, e.g. #7EFC9F). Used for buttons, active nav and icons.',
     )
     accent_color = models.CharField(
         max_length=7,
-        default='#3D5A58',
+        default='#236871',
         validators=[validate_hex_color],
-        help_text='Secondary accent color (hex, e.g. #3D5A58).',
+        help_text='Secondary colour (hex, e.g. #236871). Used for teal sections and category elements.',
     )
     dark_surface_color = models.CharField(
         max_length=7,
-        default='#0E1116',
+        default='#081F26',
         validators=[validate_hex_color],
-        help_text='Dark editorial background color (hex).',
+        help_text='Dark surface colour (hex, e.g. #081F26). Used for the hero, nav, footer and dark sections.',
     )
     light_surface_color = models.CharField(
         max_length=7,
-        default='#F7F5F0',
+        default='#FAFAFA',
         validators=[validate_hex_color],
-        help_text='Light editorial background color (hex).',
+        help_text='Light surface colour (hex, e.g. #FAFAFA). Used for About, Education, Skills and cards.',
     )
 
     # SEO & Open Graph

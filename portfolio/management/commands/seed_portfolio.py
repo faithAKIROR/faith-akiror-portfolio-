@@ -45,10 +45,10 @@ class Command(BaseCommand):
                     'location': 'Uganda',
                     'brand_statement': 'Building meaningful digital experiences through technology, design, and purpose.',
                     'monogram': 'FA',
-                    'primary_color': '#C86D51',
-                    'accent_color': '#3D5A58',
-                    'dark_surface_color': '#0E1116',
-                    'light_surface_color': '#F7F5F0',
+                    'primary_color': '#7EFC9F',
+                    'accent_color': '#236871',
+                    'dark_surface_color': '#081F26',
+                    'light_surface_color': '#FAFAFA',
                     'meta_title': 'Faith Akiror — Full-Stack Developer, UI/UX & Graphic Designer',
                     'meta_description': (
                         'Portfolio of Faith Akiror, a Uganda-based Full-Stack Developer, '

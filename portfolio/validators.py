@@ -10,7 +10,7 @@ MAX_IMAGE_BYTES = 8 * 1024 * 1024
 
 def validate_hex_color(value: str) -> None:
     if not HEX_COLOR_RE.match(value or ''):
-        raise ValidationError('Enter a valid 6-digit hex color code (e.g. #C86D51).')
+        raise ValidationError('Enter a valid 6-digit hex color code (e.g. #7EFC9F).')
 
 
 def validate_pdf_file(uploaded_file) -> None:
