@@ -9,9 +9,23 @@ from django.urls import reverse
 from django.views.decorators.http import require_GET
 
 from .models import (
-    AboutHighlight, AboutSection, AnimatedTitle, CVDocument, EducationCertification,
-    Experience, HeroSection, NavigationItem, PageSection, Project, ProjectCategory,
-    ProjectMedia, PublishStatus, SiteSettings, Skill, SkillCategory, SocialLink,
+    AboutHighlight,
+    AboutSection,
+    AnimatedTitle,
+    CVDocument,
+    EducationCertification,
+    Experience,
+    HeroSection,
+    NavigationItem,
+    PageSection,
+    Project,
+    ProjectCategory,
+    ProjectMedia,
+    PublishStatus,
+    SiteSettings,
+    Skill,
+    SkillCategory,
+    SocialLink,
 )
 
 PUBLISHED = {'status': PublishStatus.PUBLISHED, 'is_visible': True}
@@ -150,8 +164,8 @@ def site_content(request):
         'ongoing_education': [_edu(request, e) for e in edu.filter(
             completion_status=EducationCertification.CompletionStatus.ONGOING)],
         'social_links': [
-            {'label': l.label, 'url': l.url, 'icon_name': l.icon_name}
-            for l in SocialLink.objects.filter(is_visible=True) if l.is_ready
+            {'label': link.label, 'url': link.url, 'icon_name': link.icon_name}
+            for link in SocialLink.objects.filter(is_visible=True) if link.is_ready
         ],
     }
     response = JsonResponse(data, json_dumps_params={'ensure_ascii': False})

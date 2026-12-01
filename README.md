@@ -36,6 +36,8 @@ A production-ready, database-driven personal portfolio and Content Management Sy
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
+# For tests and lint only:
+pip install -r requirements-dev.txt
 ```
 
 ### 2. Configure environment variables
@@ -122,29 +124,6 @@ Log in at `/studio-admin/` using your superuser account:
 
 ---
 
-## Production Deployment Guide
+## Production Deployment
 
-1. Set production environment variables:
-   - `DJANGO_DEBUG=False`
-   - `DJANGO_SECRET_KEY=<long-random-50+-char-key>`
-   - `DJANGO_ALLOWED_HOSTS=yourdomain.com,www.yourdomain.com`
-   - `DJANGO_CSRF_TRUSTED_ORIGINS=https://yourdomain.com,https://www.yourdomain.com`
-   - `DJANGO_SECURE_SSL=True`
-   - `DATABASE_URL=postgres://<user>:<password>@<host>:5432/<dbname>`
-   - Configure SMTP credentials (`EMAIL_BACKEND=django.core.mail.backends.smtp.EmailBackend`, `EMAIL_HOST`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `CONTACT_RECIPIENT_EMAIL`).
-2. Install production server (if deploying with Gunicorn):
-   ```bash
-   pip install gunicorn
-   ```
-3. Run migrations, seed initial records (first deploy), collect static files, and run deployment check:
-   ```bash
-   python manage.py migrate
-   python manage.py seed_portfolio
-   python manage.py collectstatic --noinput
-   python manage.py check --deploy
-   ```
-4. Launch WSGI server (`Procfile` included):
-   ```bash
-   gunicorn config.wsgi:application
-   ```
-5. Mount persistent storage (or configure S3 via `django-storages`) for `/media/` so uploaded portraits, project screenshots, and CV PDFs persist across deployments.
+See [DEPLOYMENT.md](DEPLOYMENT.md) for the Render blueprint, the environment variables and the production checks (`python manage.py check --deploy`).

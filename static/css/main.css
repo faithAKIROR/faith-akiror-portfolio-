@@ -1793,6 +1793,7 @@ a {
   display: flex;
   align-items: center;
   gap: 14px;
+  --accent-text: var(--brand-primary);
 }
 
 .contact-channel__icon {
@@ -2391,8 +2392,7 @@ a {
 .project-card__plate,
 .browser-mockup,
 .design-thumb,
-.contact-form-wrap,
-.contact-channel {
+.contact-form-wrap {
   --accent-text: var(--brand-primary);
 }
 

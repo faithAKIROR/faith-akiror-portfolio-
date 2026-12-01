@@ -2,20 +2,13 @@
 
 import pytest
 from django.contrib.auth import get_user_model
-from django.core.management import call_command
 from django.urls import reverse
 
 from portfolio.models import HeroSection, Project
 
-
 ADMIN_LOGIN = '/studio-admin/login/'
 ADMIN_HOME = '/studio-admin/'
 TEST_PASSWORD = 'correct-horse-battery-staple-42'
-
-
-@pytest.fixture
-def seeded(db):
-    call_command('seed_portfolio')
 
 
 @pytest.fixture
@@ -25,13 +18,13 @@ def admin_user(db):
     )
 
 
-def test_admin_dashboard_redirects_anonymous_users_to_login(client, seeded):
+def test_admin_dashboard_redirects_anonymous_users_to_login(client, seeded_db):
     response = client.get(ADMIN_HOME)
     assert response.status_code == 302
     assert ADMIN_LOGIN in response['Location']
 
 
-def test_login_page_renders(client, seeded):
+def test_login_page_renders(client, seeded_db):
     response = client.get(ADMIN_LOGIN)
     assert response.status_code == 200
     assert b'name="username"' in response.content
@@ -45,7 +38,7 @@ def test_wrong_password_is_rejected(client, admin_user):
     assert client.get(ADMIN_HOME).status_code == 302
 
 
-def test_login_opens_dashboard_and_logout_closes_it(client, admin_user, seeded):
+def test_login_opens_dashboard_and_logout_closes_it(client, admin_user, seeded_db):
     response = client.post(ADMIN_LOGIN, {'username': 'faith-test', 'password': TEST_PASSWORD})
     assert response.status_code == 302  # redirect after successful login
 
@@ -64,7 +57,7 @@ def test_non_staff_user_cannot_enter_admin(client, db):
     assert client.get(ADMIN_HOME).status_code == 302
 
 
-def test_admin_hero_edit_appears_on_public_site(client, admin_user, seeded):
+def test_admin_hero_edit_appears_on_public_site(client, admin_user, seeded_db):
     client.force_login(admin_user)
     hero = HeroSection.objects.filter(is_active=True).first()
     change_url = reverse('admin:portfolio_herosection_change', args=[hero.pk])
@@ -98,7 +91,7 @@ def test_admin_hero_edit_appears_on_public_site(client, admin_user, seeded):
     assert b'Edited through the CMS' in public.content
 
 
-def test_all_five_existing_projects_are_kept_and_public(client, seeded):
+def test_all_five_existing_projects_are_kept_and_public(client, seeded_db):
     names = set(Project.objects.values_list('slug', flat=True))
     assert names == {
         'league-os',

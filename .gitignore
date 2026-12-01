@@ -20,6 +20,3 @@ staticfiles/
 node_modules/
 .DS_Store
 *.log
-
-# Local AI assistant chat logs
-.antigravity/

@@ -43,6 +43,9 @@ if _render_host:
 
 ADMIN_URL = os.environ.get('DJANGO_ADMIN_URL', 'studio-admin/').strip('/') + '/'
 
+# Public address of the live site; the static HTML copies use it for absolute share links.
+SITE_URL = os.environ.get('DJANGO_SITE_URL', 'https://faith-akiror-portfolio.onrender.com').rstrip('/')
+
 INSTALLED_APPS = [
     'django.contrib.admin',
     'django.contrib.auth',
@@ -160,6 +163,9 @@ REST_FRAMEWORK = {
     'DEFAULT_PERMISSION_CLASSES': [
         'rest_framework.permissions.AllowAny',
     ],
+    'DEFAULT_RENDERER_CLASSES': [
+        'rest_framework.renderers.JSONRenderer',
+    ] + (['rest_framework.renderers.BrowsableAPIRenderer'] if DEBUG else []),
     'DEFAULT_THROTTLE_CLASSES': [
         'rest_framework.throttling.AnonRateThrottle',
     ],
@@ -173,6 +179,8 @@ REST_FRAMEWORK = {
 X_FRAME_OPTIONS = 'DENY'
 SECURE_CONTENT_TYPE_NOSNIFF = True
 SECURE_REFERRER_POLICY = 'strict-origin-when-cross-origin'
+# Render (and any reverse proxy) sets X-Forwarded-Proto; without this Django thinks every request is plain HTTP.
+SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 
 if not DEBUG and not TESTING:
     _secure_ssl = os.environ.get('DJANGO_SECURE_SSL', 'True').lower() == 'true'

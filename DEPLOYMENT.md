@@ -4,11 +4,10 @@ This project is a full-featured, database-driven Django application built with D
 
 ---
 
-## 1. Antigravity Preview Environment Architecture & Limitations
+## 1. Static Copies and Hosting Limits
 
-- **How the Preview Link Works:** The Antigravity preview link (`https://antigravity.luch.dev/site/.../`) is an object-storage static website hosting service that serves pre-rendered HTML, CSS, and JS (such as `index.html` and project pages generated via `python manage.py export_static`).
-- **Limitation for Dynamic Backend:** The static preview environment does not run a continuous Python WSGI/ASGI application server or route inbound public web traffic to internal container TCP ports. Consequently, dynamic routes requiring active Python code execution, database reads/writes, sessions, and CSRF authentication (such as the Django Admin dashboard at `/studio-admin/`) return HTTP 404 on the static preview URL.
-- **Solution:** For full dynamic CMS access, deploy the codebase to any Python-compatible cloud hosting platform (e.g. Render, Railway, Fly.io, Heroku, DigitalOcean) as detailed below.
+- `index.html` and `projects/<slug>/index.html` are static HTML copies of the pages. Rebuild them after any template, CSS or CMS change with `python manage.py export_static` (pass `--site-url https://your-domain` if the live address changes).
+- Static hosting cannot run Django, so dynamic routes (contact form, Django Admin at `/studio-admin/`, CV download) need the full app deployed as described below.
 
 ---
 
@@ -16,7 +15,7 @@ This project is a full-featured, database-driven Django application built with D
 
 A complete [render.yaml](render.yaml) is included in the root directory.
 
-1. **Connect GitHub:** Tap the GitHub mark at the top of the chat in Antigravity to sync this project to your GitHub repository.
+1. **Connect GitHub:** Push this project to your GitHub repository.
 2. **Create New Blueprint on Render:**
    - Log into [render.com](https://render.com).
    - Click **New +** -> **Blueprint**.
@@ -80,17 +79,4 @@ A complete [render.yaml](render.yaml) is included in the root directory.
 
 ## 4. Local Running & Testing
 
-To run the application locally on your computer:
-```bash
-python -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-cp .env.example .env
-python manage.py migrate
-python manage.py seed_portfolio
-python manage.py createsuperuser
-python manage.py runserver 127.0.0.1:8000
-```
-Then browse to:
-- Public site: `http://127.0.0.1:8000/`
-- Admin dashboard: `http://127.0.0.1:8000/studio-admin/`
+See **Local Development Setup** in [README.md](README.md).

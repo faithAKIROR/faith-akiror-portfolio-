@@ -1,7 +1,9 @@
 from django.conf import settings
 from django.db import OperationalError, ProgrammingError
+from django.templatetags.static import static
 
 from .models import CVDocument, NavigationItem, SiteSettings, SocialLink
+from .services import CONTACT_TAG
 
 
 def portfolio_globals(request):
@@ -20,7 +22,12 @@ def portfolio_globals(request):
         social_links = []
         cv_document = None
 
+    # Share preview image: the CMS upload when there is one, otherwise the bundled 1200x630 default.
+    og_path = site_settings.og_image.url if site_settings and site_settings.og_image else static('img/og-share.png')
+
     return {
+        'og_image_url': request.build_absolute_uri(og_path),
+        'canonical_url': f'{settings.SITE_URL}{request.path}',
         'site_settings': site_settings,
         'nav_items': nav_items,
         'global_social_links': social_links,
@@ -33,7 +40,6 @@ def flash_messages(request):
     """Split pending Django messages: contact-form results stay in the form, the rest go to the site-wide notice."""
     from django.contrib.messages import get_messages
 
-    from .views import CONTACT_TAG
 
     site_messages = []
     contact_messages = []

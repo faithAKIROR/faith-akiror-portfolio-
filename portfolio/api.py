@@ -7,7 +7,7 @@ from rest_framework.views import APIView
 from .forms import ContactForm
 from .models import Project, PublishStatus, SiteSettings
 from .serializers import ProjectSerializer
-from .services import is_contact_rate_limited, process_contact_submission
+from .services import contact_block, process_contact_submission
 
 
 class ProjectListAPIView(generics.ListAPIView):
@@ -52,18 +52,11 @@ class ContactSubmitAPIView(APIView):
     throttle_scope = 'contact'
 
     def post(self, request, *args, **kwargs):
-        site_settings = SiteSettings.objects.filter(is_active=True).first()
-        if site_settings and not site_settings.contact_form_enabled:
-            return Response(
-                {'detail': 'The contact form is currently disabled.'},
-                status=status.HTTP_403_FORBIDDEN,
-            )
-
-        if is_contact_rate_limited(request):
-            return Response(
-                {'detail': 'Too many messages sent recently. Please wait a few minutes and try again.'},
-                status=status.HTTP_429_TOO_MANY_REQUESTS,
-            )
+        site_settings = SiteSettings.objects.filter(is_active=True).order_by('-updated_at').first()
+        blocked = contact_block(request, site_settings)
+        if blocked:
+            err, code = blocked
+            return Response({'detail': err}, status=code)
 
         form = ContactForm(data=request.data)
         if not form.is_valid():

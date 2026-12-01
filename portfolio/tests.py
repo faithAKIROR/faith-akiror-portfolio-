@@ -4,7 +4,6 @@ from pathlib import Path
 import pytest
 from django.contrib.auth import get_user_model
 from django.core import mail
-from django.core.cache import cache
 from django.core.exceptions import ValidationError
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import override_settings
@@ -14,7 +13,6 @@ from portfolio.models import (
     AnimatedTitle,
     ContactMessage,
     CVDocument,
-    Experience,
     PageSection,
     Project,
     ProjectCategory,
@@ -23,19 +21,6 @@ from portfolio.models import (
     SocialLink,
 )
 from portfolio.validators import validate_hex_color, validate_pdf_file
-
-
-@pytest.fixture(autouse=True)
-def clear_cache_between_tests():
-    cache.clear()
-    yield
-    cache.clear()
-
-
-@pytest.fixture
-def seeded_db(db):
-    from django.core.management import call_command
-    call_command('seed_portfolio')
 
 
 @pytest.fixture
@@ -50,11 +35,15 @@ def temp_media_root(settings):
 # ---------------------------------------------------------------------------
 
 @pytest.mark.django_db
-def test_export_static_management_command(seeded_db):
+def test_export_static_management_command(seeded_db, settings, tmp_path):
     from django.core.management import call_command
-    call_command('export_static')
-    assert Path('index.html').exists()
-    assert 'Faith Akiror' in Path('index.html').read_text()
+    settings.BASE_DIR = tmp_path
+    call_command('export_static', site_url='https://example.test/')
+    index = (tmp_path / 'index.html').read_text()
+    assert 'Faith Akiror' in index
+    assert 'https://example.test/static/img/og-share.png' in index
+    assert 'csrfmiddlewaretoken' not in index
+    assert (tmp_path / 'projects' / 'league-os' / 'index.html').exists()
 
 
 @pytest.mark.django_db
@@ -205,6 +194,15 @@ def test_seo_sitemap_and_robots_and_protected_admin(client, seeded_db, settings)
     admin_resp = client.get(f'/{settings.ADMIN_URL}')
     assert admin_resp.status_code == 302
     assert 'login' in admin_resp['Location']
+
+
+@pytest.mark.django_db
+def test_homepage_has_share_image_and_message_button(client, seeded_db):
+    text = client.get('/').content.decode()
+    assert 'property="og:image" content="http://testserver/static/img/og-share.png"' in text
+    assert 'property="og:image:width" content="1200"' in text
+    assert 'name="twitter:image"' in text
+    assert 'href="#contact"' in text and 'Message me' in text
 
 
 # ---------------------------------------------------------------------------

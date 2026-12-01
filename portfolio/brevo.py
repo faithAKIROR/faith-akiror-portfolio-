@@ -23,6 +23,7 @@ def send_brevo_email(
     to_email: str,
     subject: str,
     text_content: str,
+    html_content: str | None = None,
     reply_to_email: str | None = None,
     reply_to_name: str | None = None,
 ) -> str:
@@ -44,6 +45,8 @@ def send_brevo_email(
         'subject': subject,
         'textContent': text_content,
     }
+    if html_content:
+        payload['htmlContent'] = html_content
     if reply_to_email:
         payload['replyTo'] = {'email': reply_to_email, 'name': reply_to_name or reply_to_email}
 

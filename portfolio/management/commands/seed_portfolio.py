@@ -361,10 +361,12 @@ class Command(BaseCommand):
         ]
         cats = {}
         for name, slug, order in category_names:
-            obj, _ = ProjectCategory.objects.update_or_create(
-                slug=slug,
-                defaults={'name': name, 'order': order, 'is_visible': True},
-            )
+            defaults = {'name': name, 'order': order, 'is_visible': True}
+            if reset:
+                obj, _ = ProjectCategory.objects.update_or_create(slug=slug, defaults=defaults)
+            else:
+                # Keep admin edits (renamed, reordered, hidden categories) across deploys.
+                obj, _ = ProjectCategory.objects.get_or_create(slug=slug, defaults=defaults)
             cats[slug] = obj
 
         # 9. Real Projects (NO invented URLs or false deployment claims)

@@ -1,3 +1,4 @@
+import html
 import logging
 
 from django.conf import settings
@@ -11,6 +12,10 @@ logger = logging.getLogger(__name__)
 CONTACT_RATE_LIMIT = 5
 CONTACT_RATE_WINDOW_SECONDS = 600
 
+# Contact-form results sent without JavaScript are tagged so the page shows them
+# inside the form (below the Send Message button) instead of in the site-wide notice.
+CONTACT_TAG = 'contact'
+
 CONTACT_SUCCESS_MESSAGE = (
     'Thank you for reaching out!\n\n'
     'Your message has been sent successfully. I appreciate you taking the time to connect '
@@ -20,27 +25,84 @@ CONTACT_SUCCESS_MESSAGE = (
 CONTACT_FAILURE_MESSAGE = (
     'Sorry, your message could not be sent right now. Please try again in a few minutes.'
 )
+CONTACT_DISABLED_MESSAGE = 'The contact form is currently disabled.'
+CONTACT_RATE_LIMIT_MESSAGE = (
+    'Too many messages sent recently. Please wait a few minutes before sending another message.'
+)
 
 
 def get_client_ip(request) -> str:
+    """Return the client address used for rate limiting.
+
+    Render's proxy appends the real client address to X-Forwarded-For, so the
+    right-most entry is the one the visitor cannot forge. The left-most entry
+    is whatever the visitor sent, so using it would let anyone bypass the limit.
+    """
     forwarded = request.META.get('HTTP_X_FORWARDED_FOR', '')
     if forwarded:
-        return forwarded.split(',')[0].strip()
+        return forwarded.split(',')[-1].strip()
     return request.META.get('REMOTE_ADDR', '') or 'unknown'
 
 
+def _rate_limit_key(request) -> str:
+    return f'portfolio_contact_rl_{get_client_ip(request)}'
+
+
 def is_contact_rate_limited(request) -> bool:
-    ip = get_client_ip(request)
-    cache_key = f'portfolio_contact_rl_{ip}'
-    count = cache.get(cache_key, 0)
-    return count >= CONTACT_RATE_LIMIT
+    return cache.get(_rate_limit_key(request), 0) >= CONTACT_RATE_LIMIT
 
 
 def record_contact_attempt(request) -> None:
-    ip = get_client_ip(request)
-    cache_key = f'portfolio_contact_rl_{ip}'
-    count = cache.get(cache_key, 0)
-    cache.set(cache_key, count + 1, CONTACT_RATE_WINDOW_SECONDS)
+    key = _rate_limit_key(request)
+    cache.set(key, cache.get(key, 0) + 1, CONTACT_RATE_WINDOW_SECONDS)
+
+
+def contact_block(request, site_settings) -> tuple[str, int] | None:
+    """Return (message, http_status) when the form must not accept this request, else None.
+
+    Shared by the HTML form view and the JSON API so both enforce the same rules.
+    """
+    if site_settings and not site_settings.contact_form_enabled:
+        return CONTACT_DISABLED_MESSAGE, 403
+    if is_contact_rate_limited(request):
+        return CONTACT_RATE_LIMIT_MESSAGE, 429
+    return None
+
+
+def _notification_html(record: ContactMessage) -> str:
+    """HTML version of the notification. Every visitor-supplied value is escaped."""
+    rows = [
+        ('From', f'{html.escape(record.name)} &lt;<a href="mailto:{html.escape(record.email)}">{html.escape(record.email)}</a>&gt;'),
+        ('Subject', html.escape(record.subject)),
+    ]
+    row_html = ''.join(
+        f'<tr><td style="padding:6px 12px 6px 0;color:#5b6b70;vertical-align:top;">{label}</td>'
+        f'<td style="padding:6px 0;color:#081F26;">{value}</td></tr>'
+        for label, value in rows
+    )
+    message_html = html.escape(record.message).replace('\n', '<br>')
+    return (
+        '<div style="font-family:Arial,Helvetica,sans-serif;background:#f4f7f7;padding:24px;">'
+        '<div style="max-width:600px;margin:0 auto;background:#ffffff;border-radius:12px;padding:28px;">'
+        '<p style="margin:0 0 4px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#236871;">'
+        'New portfolio inquiry</p>'
+        '<h2 style="margin:0 0 16px;font-size:20px;color:#081F26;">'
+        f'{html.escape(record.subject)}</h2>'
+        f'<table role="presentation" style="border-collapse:collapse;font-size:14px;">{row_html}</table>'
+        '<div style="margin:20px 0;padding:16px;background:#f4f7f7;border-left:4px solid #7EFC9F;'
+        f'border-radius:6px;font-size:15px;line-height:1.6;color:#081F26;">{message_html}</div>'
+        '<p style="margin:0;font-size:13px;color:#5b6b70;">'
+        f'Reply to this email to answer {html.escape(record.name)} directly.</p>'
+        '</div></div>'
+    )
+
+
+def _notification_text(record: ContactMessage) -> str:
+    return (
+        f"New portfolio inquiry from {record.name} <{record.email}>\n"
+        f"Subject: {record.subject}\n\n"
+        f"Message:\n{record.message}\n"
+    )
 
 
 def process_contact_submission(cleaned_data: dict, request) -> tuple[ContactMessage, bool, str]:
@@ -70,18 +132,13 @@ def process_contact_submission(cleaned_data: dict, request) -> tuple[ContactMess
         user_agent=user_agent,
     )
 
-    email_body = (
-        f"New portfolio inquiry from {record.name} <{record.email}>\n"
-        f"Subject: {record.subject}\n\n"
-        f"Message:\n{record.message}\n"
-    )
-
     sent = False
     try:
         send_brevo_email(
             to_email=recipient,
             subject=f'[Portfolio Contact] {record.subject}',
-            text_content=email_body,
+            text_content=_notification_text(record),
+            html_content=_notification_html(record),
             reply_to_email=record.email,
             reply_to_name=record.name,
         )
