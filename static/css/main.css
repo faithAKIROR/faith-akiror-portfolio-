@@ -1924,7 +1924,9 @@ a {
   padding: 12px 14px;
   border-radius: var(--radius-sm);
   font-size: 0.9rem;
+  line-height: 1.55;
   white-space: pre-line;
+  overflow-wrap: anywhere;
 }
 
 .form-status.is-success {
@@ -2286,7 +2288,7 @@ a {
   .design-showcase-card,
   .contact-layout,
   .case-study__grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .design-showcase-card:nth-child(even) .design-showcase-card__visual {
@@ -2323,8 +2325,9 @@ a {
   .skill-list,
   .about-pillars,
   .form-row,
+  .education-grid,
   .site-footer__inner {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .ux-breakdown__row {
@@ -2335,6 +2338,17 @@ a {
   .design-showcase-card,
   .contact-form-wrap {
     padding: 22px;
+  }
+
+  /* Phone: the animated role title sits on its own line under the prefix,
+     so it wraps inside the screen instead of being pushed off the edge. */
+  .hero__role-line {
+    display: block;
+  }
+
+  .hero__role-prefix {
+    display: block;
+    margin-bottom: 4px;
   }
 
   .scroll-indicator {

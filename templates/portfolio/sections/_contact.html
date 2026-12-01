@@ -62,8 +62,6 @@
           <form method="post" action="{% url 'portfolio:home' %}#contact" class="contact-form" id="contact-form" novalidate>
             {% csrf_token %}
 
-            <div class="form-status" id="contact-form-status" role="status" aria-live="polite"></div>
-
             {% if contact_form.non_field_errors %}
               <div class="form-alert form-alert--error">
                 {{ contact_form.non_field_errors }}
@@ -106,11 +104,28 @@
               <span>Send Message</span>
               <i data-lucide="send" aria-hidden="true"></i>
             </button>
+
+            <div class="form-status" id="contact-form-status" role="status" aria-live="polite"></div>
+
+            {% if flash_contact_messages %}
+              <div class="form-messages" id="contact-form-messages">
+                {% for message in flash_contact_messages %}
+                  <div class="form-status {% if message.level_tag == 'success' %}is-success{% else %}is-error{% endif %}" role="status">{{ message }}</div>
+                {% endfor %}
+              </div>
+            {% endif %}
           </form>
         {% else %}
           <div class="contact-disabled">
             <p>Direct messaging via form is currently paused. Please reach out using the contact links provided.</p>
           </div>
+          {% if flash_contact_messages %}
+            <div class="form-messages" id="contact-form-messages">
+              {% for message in flash_contact_messages %}
+                <div class="form-status {% if message.level_tag == 'success' %}is-success{% else %}is-error{% endif %}" role="status">{{ message }}</div>
+              {% endfor %}
+            </div>
+          {% endif %}
         {% endif %}
       </div>
     </div>

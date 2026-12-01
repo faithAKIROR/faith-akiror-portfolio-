@@ -27,3 +27,19 @@ def portfolio_globals(request):
         'cv_document': cv_document,
         'admin_url': f'/{settings.ADMIN_URL}',
     }
+
+
+def flash_messages(request):
+    """Split pending Django messages: contact-form results stay in the form, the rest go to the site-wide notice."""
+    from django.contrib.messages import get_messages
+
+    from .views import CONTACT_TAG
+
+    site_messages = []
+    contact_messages = []
+    for message in get_messages(request):  # iterating marks them as shown
+        if CONTACT_TAG in (message.extra_tags or '').split():
+            contact_messages.append(message)
+        else:
+            site_messages.append(message)
+    return {'flash_site_messages': site_messages, 'flash_contact_messages': contact_messages}

@@ -317,6 +317,8 @@
           contactForm.reset();
           const firstField = contactForm.querySelector('input, textarea');
           if (firstField) firstField.focus({ preventScroll: true });
+          // The message sits below the Send button; bring it into view on small screens.
+          statusEl.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
         } else if (data && data.message) {
           showStatus('is-error', firstErrorText(data.errors) || data.message);
         } else if (response.status === 429) {

@@ -23,6 +23,11 @@ from .models import (
     SkillCategory,
     SocialLink,
 )
+
+# Contact-form results sent without JavaScript are tagged so the page shows them
+# inside the form (below the Send Message button) instead of in the site-wide notice.
+CONTACT_TAG = 'contact'
+CONTACT_MESSAGES_URL = '/#contact-form-messages'
 from .services import is_contact_rate_limited, process_contact_submission
 
 
@@ -107,15 +112,15 @@ def home(request):
             err = 'The contact form is currently disabled.'
             if is_ajax:
                 return JsonResponse({'ok': False, 'message': err}, status=403)
-            messages.error(request, err)
-            return redirect('/#contact')
+            messages.error(request, err, extra_tags=CONTACT_TAG)
+            return redirect(CONTACT_MESSAGES_URL)
 
         if is_contact_rate_limited(request):
             err = 'Too many messages sent recently. Please wait a few minutes before sending another message.'
             if is_ajax:
                 return JsonResponse({'ok': False, 'message': err}, status=429)
-            messages.error(request, err)
-            return redirect('/#contact')
+            messages.error(request, err, extra_tags=CONTACT_TAG)
+            return redirect(CONTACT_MESSAGES_URL)
 
         contact_form = ContactForm(request.POST)
         if contact_form.is_valid():
@@ -125,10 +130,10 @@ def home(request):
                     return JsonResponse({'ok': True, 'message': reply}, status=201)
                 return JsonResponse({'ok': False, 'message': reply}, status=502)
             if sent:
-                messages.success(request, reply)
+                messages.success(request, reply, extra_tags=CONTACT_TAG)
             else:
-                messages.error(request, reply)
-            return redirect('/#contact')
+                messages.error(request, reply, extra_tags=CONTACT_TAG)
+            return redirect(CONTACT_MESSAGES_URL)
 
         if is_ajax:
             return JsonResponse(
@@ -139,7 +144,11 @@ def home(request):
                 },
                 status=400,
             )
-        messages.error(request, 'Please check the highlighted fields in the contact form and try again.')
+        messages.error(
+            request,
+            'Please check the highlighted fields in the contact form and try again.',
+            extra_tags=CONTACT_TAG,
+        )
 
     # Build Person JSON-LD structured data cleanly in Python
     structured_data = {

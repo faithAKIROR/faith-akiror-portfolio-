@@ -40,6 +40,7 @@
   </style>
 
   <link rel="stylesheet" href="{% static 'css/main.css' %}">
+  <noscript><style>[data-reveal] { opacity: 1 !important; transform: none !important; }</style></noscript>
   {% block extra_head %}{% endblock %}
 </head>
 <body>
@@ -129,9 +130,9 @@
     </nav>
   </div>
 
-  {% if messages %}
+  {% if flash_site_messages %}
   <div class="flash-stack" aria-live="polite">
-    {% for message in messages %}
+    {% for message in flash_site_messages %}
       <div class="flash flash--{{ message.tags|default:'info' }}" role="alert">
         <span>{{ message }}</span>
         <button type="button" class="flash__close" aria-label="Dismiss message">&times;</button>
