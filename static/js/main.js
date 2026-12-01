@@ -313,6 +313,47 @@
       return '';
     };
 
+    // Attach each server-side error to its field: aria-invalid, a linked message,
+    // and focus on the first invalid field. Cleared again as the visitor edits.
+    const FIELD_NAMES = Object.keys(FIELD_LABELS);
+    const clearFieldErrors = () => {
+      FIELD_NAMES.forEach((name) => {
+        const input = contactForm.elements[name];
+        if (input) {
+          input.removeAttribute('aria-invalid');
+          input.removeAttribute('aria-describedby');
+        }
+      });
+      contactForm.querySelectorAll('.field-error[data-js-error]').forEach((el) => el.remove());
+    };
+
+    const markFieldErrors = (errors) => {
+      clearFieldErrors();
+      if (!errors || typeof errors !== 'object') return;
+      let first = null;
+      FIELD_NAMES.forEach((name) => {
+        const list = errors[name];
+        const input = contactForm.elements[name];
+        if (!input || !Array.isArray(list) || !list.length || !list[0] || !list[0].message) return;
+        const msgId = `${name}-error-js`;
+        const msg = document.createElement('span');
+        msg.className = 'field-error';
+        msg.id = msgId;
+        msg.dataset.jsError = 'true';
+        msg.textContent = list[0].message;
+        input.insertAdjacentElement('afterend', msg);
+        input.setAttribute('aria-invalid', 'true');
+        input.setAttribute('aria-describedby', msgId);
+        if (!first) first = input;
+        input.addEventListener('input', () => {
+          input.removeAttribute('aria-invalid');
+          input.removeAttribute('aria-describedby');
+          msg.remove();
+        }, { once: true });
+      });
+      if (first) first.focus({ preventScroll: false });
+    };
+
     const setBusy = (busy) => {
       isSubmitting = busy;
       submitBtn.disabled = busy;
@@ -365,6 +406,7 @@
           statusEl.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
         } else if (data && data.message) {
           showStatus('is-error', firstErrorText(data.errors) || data.message);
+          markFieldErrors(data.errors);
         } else if (response.status === 429) {
           showStatus('is-error', 'Too many messages sent recently. Please wait a few minutes and try again.');
         } else {
