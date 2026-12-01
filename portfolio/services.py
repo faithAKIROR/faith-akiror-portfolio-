@@ -2,14 +2,24 @@ import logging
 
 from django.conf import settings
 from django.core.cache import cache
-from django.core.mail import EmailMessage
 
+from .brevo import BrevoEmailError, send_brevo_email
 from .models import ContactMessage, SiteSettings
 
 logger = logging.getLogger(__name__)
 
 CONTACT_RATE_LIMIT = 5
 CONTACT_RATE_WINDOW_SECONDS = 600
+
+CONTACT_SUCCESS_MESSAGE = (
+    'Thank you for reaching out!\n\n'
+    'Your message has been sent successfully. I appreciate you taking the time to connect '
+    'with me and will get back to you as soon as possible.\n\n'
+    'Have a wonderful day!'
+)
+CONTACT_FAILURE_MESSAGE = (
+    'Sorry, your message could not be sent right now. Please try again in a few minutes.'
+)
 
 
 def get_client_ip(request) -> str:
@@ -33,8 +43,12 @@ def record_contact_attempt(request) -> None:
     cache.set(cache_key, count + 1, CONTACT_RATE_WINDOW_SECONDS)
 
 
-def process_contact_submission(cleaned_data: dict, request) -> tuple[ContactMessage, str]:
-    """Persist contact message and dispatch email via configured backend."""
+def process_contact_submission(cleaned_data: dict, request) -> tuple[ContactMessage, bool, str]:
+    """Persist the message, send it through Brevo and report whether Brevo accepted it.
+
+    Returns (record, sent, message). `sent` is True only when Brevo confirmed the
+    email; `message` is the text the visitor should see in either case.
+    """
     site_settings = SiteSettings.objects.filter(is_active=True).order_by('-updated_at').first()
     recipient = (
         (site_settings.contact_recipient_email if site_settings else '')
@@ -62,27 +76,28 @@ def process_contact_submission(cleaned_data: dict, request) -> tuple[ContactMess
         f"Message:\n{record.message}\n"
     )
 
+    sent = False
     try:
-        msg = EmailMessage(
+        send_brevo_email(
+            to_email=recipient,
             subject=f'[Portfolio Contact] {record.subject}',
-            body=email_body,
-            from_email=settings.DEFAULT_FROM_EMAIL,
-            to=[recipient],
-            reply_to=[record.email],
+            text_content=email_body,
+            reply_to_email=record.email,
+            reply_to_name=record.name,
         )
-        msg.send(fail_silently=False)
-        record.email_sent = True
-        record.save(update_fields=['email_sent'])
-    except Exception as exc:
-        logger.warning('Contact email delivery failed: %s', exc)
+        sent = True
+    except BrevoEmailError as exc:
+        logger.error('Contact email was not accepted by Brevo: %s', exc)
         record.email_error = str(exc)[:300]
-        record.save(update_fields=['email_error'])
+    except Exception as exc:  # unexpected bug: still report failure to the visitor
+        logger.exception('Unexpected error while sending contact email')
+        record.email_error = f'Unexpected error: {exc}'[:300]
+
+    record.email_sent = sent
+    record.save(update_fields=['email_sent', 'email_error'])
 
     record_contact_attempt(request)
 
-    success_msg = (
-        site_settings.contact_success_message
-        if site_settings and site_settings.contact_success_message
-        else 'Thank you for reaching out. Your message has been received.'
-    )
-    return record, success_msg
+    if sent:
+        return record, True, CONTACT_SUCCESS_MESSAGE
+    return record, False, CONTACT_FAILURE_MESSAGE

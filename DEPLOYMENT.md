@@ -71,6 +71,10 @@ A complete [render.yaml](render.yaml) is included in the root directory.
 | `EMAIL_HOST_USER` | Your SMTP username / email address |
 | `EMAIL_HOST_PASSWORD` | App-specific password |
 | `CONTACT_RECIPIENT_EMAIL` | Inbox to receive portfolio inquiries |
+| `BREVO_API_KEY` | Brevo API key (set in the Render dashboard only, never in code) |
+| `BREVO_SENDER_EMAIL` | Sender address verified in Brevo |
+| `BREVO_SENDER_NAME` | Sender display name (optional) |
+| `BREVO_TIMEOUT_SECONDS` | Seconds to wait for Brevo before failing (default `10`) |
 
 ---
 
