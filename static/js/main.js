@@ -3,6 +3,26 @@
 
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  // Focus helpers for modal-like panels (mobile menu, lightbox).
+  const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select, textarea, [tabindex]:not([tabindex="-1"])';
+  const focusableIn = (root) =>
+    Array.from(root.querySelectorAll(FOCUSABLE)).filter((el) => el.offsetParent !== null);
+  // Keeps Tab / Shift+Tab inside the panel while it is open.
+  const trapTab = (e, root) => {
+    if (e.key !== 'Tab') return;
+    const items = focusableIn(root);
+    if (!items.length) return;
+    const first = items[0];
+    const last = items[items.length - 1];
+    if (e.shiftKey && (document.activeElement === first || !root.contains(document.activeElement))) {
+      e.preventDefault();
+      last.focus();
+    } else if (!e.shiftKey && (document.activeElement === last || !root.contains(document.activeElement))) {
+      e.preventDefault();
+      first.focus();
+    }
+  };
+
   // 1. Initialize Lucide icons
   if (window.lucide && typeof window.lucide.createIcons === 'function') {
     window.lucide.createIcons();
@@ -23,12 +43,22 @@
   const mobileDrawer = document.getElementById('mobile-drawer');
 
   if (navToggle && mobileDrawer) {
+    let drawerOpener = null;
+
     const setDrawerState = (open) => {
       navToggle.classList.toggle('is-open', open);
       mobileDrawer.classList.toggle('is-open', open);
       navToggle.setAttribute('aria-expanded', String(open));
       mobileDrawer.setAttribute('aria-hidden', String(!open));
       document.body.style.overflow = open ? 'hidden' : '';
+      if (open) {
+        drawerOpener = document.activeElement;
+        const firstLink = mobileDrawer.querySelector('a');
+        if (firstLink) firstLink.focus({ preventScroll: true });
+      } else if (drawerOpener && typeof drawerOpener.focus === 'function') {
+        drawerOpener.focus({ preventScroll: true });
+        drawerOpener = null;
+      }
     };
 
     navToggle.addEventListener('click', () => {
@@ -41,9 +71,11 @@
     });
 
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && mobileDrawer.classList.contains('is-open')) {
+      if (!mobileDrawer.classList.contains('is-open')) return;
+      if (e.key === 'Escape') {
         setDrawerState(false);
-        navToggle.focus();
+      } else {
+        trapTab(e, mobileDrawer);
       }
     });
   }
@@ -200,10 +232,17 @@
   const lightboxClose = document.getElementById('lightbox-close');
 
   if (lightbox && lightboxImg && lightboxCaption) {
+    let lightboxOpener = null;
+
     const closeLightbox = () => {
+      if (!lightbox.classList.contains('is-open')) return;
       lightbox.classList.remove('is-open');
       lightbox.setAttribute('aria-hidden', 'true');
       lightboxImg.src = '';
+      if (lightboxOpener && typeof lightboxOpener.focus === 'function') {
+        lightboxOpener.focus({ preventScroll: true });
+      }
+      lightboxOpener = null;
     };
 
     document.querySelectorAll('.lightbox-trigger').forEach((trigger) => {
@@ -211,11 +250,13 @@
         const src = trigger.dataset.lightboxSrc || trigger.getAttribute('src');
         const cap = trigger.dataset.lightboxCaption || '';
         if (!src) return;
+        lightboxOpener = trigger;
         lightboxImg.src = src;
         lightboxImg.alt = cap || 'Project preview';
         lightboxCaption.textContent = cap;
         lightbox.classList.add('is-open');
         lightbox.setAttribute('aria-hidden', 'false');
+        if (lightboxClose) lightboxClose.focus({ preventScroll: true });
       });
     });
 
@@ -228,8 +269,11 @@
     });
 
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && lightbox.classList.contains('is-open')) {
+      if (!lightbox.classList.contains('is-open')) return;
+      if (e.key === 'Escape') {
         closeLightbox();
+      } else {
+        trapTab(e, lightbox);
       }
     });
   }

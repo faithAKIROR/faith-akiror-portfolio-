@@ -56,3 +56,13 @@ def test_connect_section_hidden_when_no_links():
     html = Client().get('/').content.decode()
     assert 'id="connect"' not in html
     assert 'Use the contact form above' not in html
+
+
+@pytest.mark.django_db
+def test_social_icons_appear_only_in_connect_section():
+    SiteSettings.objects.create(full_name='Faith Akiror')
+    SocialLink.objects.create(platform='github', label='GitHub', url='https://github.com/x', icon_name='github', is_visible=True)
+    html = Client().get('/').content.decode()
+    assert 'hero__socials' not in html
+    assert 'contact-socials' not in html
+    assert html.count('class="connect__link"') == 1
