@@ -38,23 +38,6 @@
           {% endif %}
         </div>
 
-        {% if social_links %}
-          <div class="contact-socials">
-            <p class="contact-socials__label">Social &amp; Code Profiles</p>
-            <div class="social-pills">
-              {% for social in social_links %}
-                <a
-                  href="{{ social.url }}"
-                  class="social-pill"
-                  {% if social.url|slice:':4' == 'http' %}target="_blank" rel="noopener noreferrer"{% endif %}
-                >
-                  <i data-lucide="{{ social.icon_name|default:'external-link' }}" aria-hidden="true"></i>
-                  <span>{{ social.label }}</span>
-                </a>
-              {% endfor %}
-            </div>
-          </div>
-        {% endif %}
       </div>
 
       <div class="contact-form-wrap" data-reveal>

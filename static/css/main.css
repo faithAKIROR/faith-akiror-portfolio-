@@ -2149,7 +2149,7 @@ a {
 
 .site-footer__inner {
   display: grid;
-  grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.7fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.7fr);
   gap: 36px;
   padding-bottom: 40px;
   border-bottom: 1px solid var(--border-dark);
@@ -2420,4 +2420,68 @@ a {
 .section--teal .project-card {
   color: var(--ink-dark);
   --accent-text: var(--brand-accent);
+}
+
+/* CONNECT: icon-only social links, placed directly above the footer */
+.section--connect {
+  padding-block: 56px 40px;
+  background: var(--surface-dark);
+  border-top: 1px solid var(--border-dark);
+}
+
+.connect {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 22px;
+  text-align: center;
+}
+
+.connect__heading {
+  margin: 0;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 0.8rem;
+  font-weight: 500;
+  letter-spacing: 0.24em;
+  color: var(--accent-text);
+}
+
+.connect__list {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 14px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.connect__link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 1px solid var(--border-dark);
+  background: rgba(250, 250, 250, 0.05);
+  color: var(--ink-light);
+  transition: border-color var(--transition), color var(--transition), transform var(--transition);
+}
+
+.connect__link svg {
+  width: 20px;
+  height: 20px;
+}
+
+.connect__link:hover,
+.connect__link:focus-visible {
+  border-color: var(--accent-text);
+  color: var(--accent-text);
+  transform: translateY(-2px);
+}
+
+.connect__link:focus-visible {
+  outline: 2px solid var(--accent-text);
+  outline-offset: 3px;
 }
