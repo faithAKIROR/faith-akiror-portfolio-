@@ -142,8 +142,17 @@ EMAIL_PORT = int(os.environ.get('EMAIL_PORT', '587'))
 EMAIL_USE_TLS = os.environ.get('EMAIL_USE_TLS', 'True').lower() == 'true'
 EMAIL_HOST_USER = os.environ.get('EMAIL_HOST_USER', '')
 EMAIL_HOST_PASSWORD = os.environ.get('EMAIL_HOST_PASSWORD', '')
+EMAIL_TIMEOUT = int(os.environ.get('EMAIL_TIMEOUT', '10'))  # never let an SMTP socket hang a request
 DEFAULT_FROM_EMAIL = os.environ.get('DEFAULT_FROM_EMAIL', 'noreply@faithakilor.dev')
 CONTACT_RECIPIENT_EMAIL = os.environ.get('CONTACT_RECIPIENT_EMAIL', '')
+
+# Brevo transactional email API (used for contact form messages).
+# BREVO_SENDER_EMAIL must be a sender verified in the Brevo account.
+BREVO_API_KEY = os.environ.get('BREVO_API_KEY', '').strip()
+BREVO_API_URL = os.environ.get('BREVO_API_URL', 'https://api.brevo.com/v3/smtp/email').strip()
+BREVO_SENDER_EMAIL = os.environ.get('BREVO_SENDER_EMAIL', '').strip() or DEFAULT_FROM_EMAIL
+BREVO_SENDER_NAME = os.environ.get('BREVO_SENDER_NAME', 'Faith Akiror Portfolio').strip()
+BREVO_TIMEOUT_SECONDS = float(os.environ.get('BREVO_TIMEOUT_SECONDS', '10'))
 
 # Django REST Framework
 REST_FRAMEWORK = {

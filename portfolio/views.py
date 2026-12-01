@@ -119,15 +119,24 @@ def home(request):
 
         contact_form = ContactForm(request.POST)
         if contact_form.is_valid():
-            _, success_msg = process_contact_submission(contact_form.cleaned_data, request)
+            _, sent, reply = process_contact_submission(contact_form.cleaned_data, request)
             if is_ajax:
-                return JsonResponse({'ok': True, 'message': success_msg}, status=201)
-            messages.success(request, success_msg)
+                if sent:
+                    return JsonResponse({'ok': True, 'message': reply}, status=201)
+                return JsonResponse({'ok': False, 'message': reply}, status=502)
+            if sent:
+                messages.success(request, reply)
+            else:
+                messages.error(request, reply)
             return redirect('/#contact')
 
         if is_ajax:
             return JsonResponse(
-                {'ok': False, 'message': 'Please correct the highlighted fields.', 'errors': contact_form.errors},
+                {
+                    'ok': False,
+                    'message': 'Please correct the highlighted fields.',
+                    'errors': contact_form.errors.get_json_data(),
+                },
                 status=400,
             )
         messages.error(request, 'Please check the highlighted fields in the contact form and try again.')

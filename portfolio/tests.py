@@ -250,7 +250,7 @@ def test_cv_download_serves_real_pdf_and_supports_replacement(client, seeded_db,
 # ---------------------------------------------------------------------------
 
 @pytest.mark.django_db
-def test_contact_form_valid_submission_saves_and_sends_email(client, seeded_db):
+def test_contact_form_valid_submission_saves_and_sends_email(client, seeded_db, brevo_stub):
     SiteSettings.objects.update(contact_recipient_email='faith@example.com')
 
     resp = client.post(
@@ -269,9 +269,12 @@ def test_contact_form_valid_submission_saves_and_sends_email(client, seeded_db):
     assert ContactMessage.objects.count() == 1
     saved = ContactMessage.objects.first()
     assert saved.email_sent is True
-    assert len(mail.outbox) == 1
-    assert 'Senior Full-Stack Role' in mail.outbox[0].subject
-    assert mail.outbox[0].to == ['faith@example.com']
+    assert len(brevo_stub.requests) == 1
+    sent = brevo_stub.requests[0][1]
+    assert sent['to'] == [{'email': 'faith@example.com'}]
+    assert 'Senior Full-Stack Role' in sent['subject']
+    assert sent['replyTo']['email'] == 'alex@example.org'
+    assert len(mail.outbox) == 0  # Brevo is used, not Django SMTP
 
 
 @pytest.mark.django_db
@@ -308,7 +311,7 @@ def test_contact_form_rejects_honeypot_and_invalid_input(client, seeded_db):
 
 
 @pytest.mark.django_db
-def test_contact_form_rate_limiting(client, seeded_db):
+def test_contact_form_rate_limiting(client, seeded_db, brevo_stub):
     payload = {
         'name': 'Visitor',
         'email': 'visitor@example.com',

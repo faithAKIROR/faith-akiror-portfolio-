@@ -234,52 +234,107 @@
     });
   }
 
-  // 9. Async Contact Form Submission (falls back cleanly to standard POST)
+  // 9. Async Contact Form Submission
+  // Sends the form with fetch to the Django view, which answers JSON. The
+  // "Sending..." state is shown only while the request is in flight, always
+  // reset in `finally`, and a failed request never shows the success message.
   const contactForm = document.getElementById('contact-form');
   const statusEl = document.getElementById('contact-form-status');
   const submitBtn = document.getElementById('contact-submit-btn');
 
   if (contactForm && statusEl && submitBtn) {
+    const REQUEST_TIMEOUT_MS = 25000; // the server gives up on Brevo after 10 s
+    const FIELD_LABELS = {
+      name: 'Your Name',
+      email: 'Email Address',
+      subject: 'Subject',
+      message: 'Message',
+    };
+    let isSubmitting = false;
+
+    const showStatus = (kind, text) => {
+      statusEl.className = `form-status ${kind}`;
+      statusEl.textContent = text;
+    };
+
+    const firstErrorText = (errors) => {
+      if (!errors || typeof errors !== 'object') return '';
+      for (const field of Object.keys(errors)) {
+        const list = errors[field];
+        if (Array.isArray(list) && list.length && list[0] && list[0].message) {
+          const label = FIELD_LABELS[field];
+          return label ? `${label}: ${list[0].message}` : list[0].message;
+        }
+      }
+      return '';
+    };
+
+    const setBusy = (busy) => {
+      isSubmitting = busy;
+      submitBtn.disabled = busy;
+      submitBtn.setAttribute('aria-busy', busy ? 'true' : 'false');
+      if (busy) {
+        submitBtn.textContent = 'Sending...';
+      } else {
+        submitBtn.innerHTML = submitBtn.dataset.label || 'Send Message';
+        if (window.lucide && typeof window.lucide.createIcons === 'function') {
+          window.lucide.createIcons();
+        }
+      }
+    };
+
+    // Keep the original button markup so it can be restored after sending.
+    submitBtn.dataset.label = submitBtn.innerHTML;
+
     contactForm.addEventListener('submit', async (e) => {
       e.preventDefault();
+      if (isSubmitting) return; // ignore double clicks / Enter while sending
+
       statusEl.className = 'form-status';
       statusEl.textContent = '';
+      setBusy(true);
 
-      const originalLabel = submitBtn.innerHTML;
-      submitBtn.disabled = true;
-      submitBtn.textContent = 'Sending...';
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
 
       try {
         const response = await fetch(contactForm.action, {
           method: 'POST',
-          headers: { 'X-Requested-With': 'XMLHttpRequest' },
+          headers: { 'X-Requested-With': 'XMLHttpRequest', Accept: 'application/json' },
           body: new FormData(contactForm),
+          signal: controller.signal,
         });
-        const data = await response.json();
 
-        if (response.ok && data.ok) {
-          statusEl.className = 'form-status is-success';
-          statusEl.textContent = data.message || 'Thank you! Your message has been sent.';
+        let data = null;
+        try {
+          data = await response.json();
+        } catch (_) {
+          data = null; // HTML error page (for example a gateway timeout)
+        }
+
+        if (response.ok && data && data.ok === true) {
+          showStatus('is-success', data.message);
           contactForm.reset();
+          const firstField = contactForm.querySelector('input, textarea');
+          if (firstField) firstField.focus({ preventScroll: true });
+        } else if (data && data.message) {
+          showStatus('is-error', firstErrorText(data.errors) || data.message);
+        } else if (response.status === 429) {
+          showStatus('is-error', 'Too many messages sent recently. Please wait a few minutes and try again.');
         } else {
-          statusEl.className = 'form-status is-error';
-          let errMsg = data.message || 'Please check your input and try again.';
-          if (data.errors) {
-            const firstKey = Object.keys(data.errors)[0];
-            if (firstKey && Array.isArray(data.errors[firstKey])) {
-              errMsg = `${firstKey}: ${data.errors[firstKey][0]}`;
-            }
-          }
-          statusEl.textContent = errMsg;
+          showStatus('is-error', 'Something went wrong on our side and your message was not sent. Please try again in a moment.');
         }
-      } catch (_) {
-        contactForm.submit();
+      } catch (err) {
+        const timedOut = err && err.name === 'AbortError';
+        showStatus(
+          'is-error',
+          timedOut
+            ? 'The request took too long and your message may not have been sent. Please check your connection and try again.'
+            : 'We could not reach the server. Check your connection and try again.',
+        );
       } finally {
-        submitBtn.disabled = false;
-        submitBtn.innerHTML = originalLabel;
-        if (window.lucide && typeof window.lucide.createIcons === 'function') {
-          window.lucide.createIcons();
-        }
+        clearTimeout(timer);
+        setBusy(false);
       }
     });
   }

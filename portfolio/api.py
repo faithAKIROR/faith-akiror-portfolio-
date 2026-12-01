@@ -68,9 +68,11 @@ class ContactSubmitAPIView(APIView):
         form = ContactForm(data=request.data)
         if not form.is_valid():
             return Response(
-                {'detail': 'Please correct the highlighted fields.', 'errors': form.errors},
+                {'detail': 'Please correct the highlighted fields.', 'errors': form.errors.get_json_data()},
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
-        _, success_msg = process_contact_submission(form.cleaned_data, request)
-        return Response({'detail': success_msg}, status=status.HTTP_201_CREATED)
+        _, sent, message = process_contact_submission(form.cleaned_data, request)
+        if not sent:
+            return Response({'detail': message}, status=status.HTTP_502_BAD_GATEWAY)
+        return Response({'detail': message}, status=status.HTTP_201_CREATED)
