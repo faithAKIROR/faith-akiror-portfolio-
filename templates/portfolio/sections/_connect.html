@@ -1,0 +1,22 @@
+{% if global_social_links %}
+<section class="section section--connect section--ambient" id="connect" aria-labelledby="connect-heading">
+  <div class="container connect" data-reveal>
+    <h2 class="connect__heading" id="connect-heading">CONNECT</h2>
+    <ul class="connect__list">
+      {% for social in global_social_links %}
+        <li>
+          <a
+            href="{{ social.url }}"
+            class="connect__link"
+            aria-label="{{ social.label }}"
+            title="{{ social.label }}"
+            {% if social.url|slice:':4' == 'http' %}target="_blank" rel="noopener noreferrer"{% endif %}
+          >
+            <i data-lucide="{{ social.icon_name|default:'external-link' }}" aria-hidden="true"></i>
+          </a>
+        </li>
+      {% endfor %}
+    </ul>
+  </div>
+</section>
+{% endif %}

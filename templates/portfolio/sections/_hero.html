@@ -69,24 +69,6 @@
           <span>Message me</span>
         </a>
       </div>
-
-      {% if not hero or hero.show_social_links %}
-        {% if social_links %}
-          <div class="hero__socials" aria-label="Professional profiles">
-            {% for social in social_links %}
-              <a
-                href="{{ social.url }}"
-                class="hero__social-link"
-                aria-label="{{ social.label }}"
-                {% if social.url|slice:':4' == 'http' %}target="_blank" rel="noopener noreferrer"{% endif %}
-              >
-                <i data-lucide="{{ social.icon_name|default:'external-link' }}" aria-hidden="true"></i>
-                <span>{{ social.label }}</span>
-              </a>
-            {% endfor %}
-          </div>
-        {% endif %}
-      {% endif %}
     </div>
 
     <div class="hero__visual" data-reveal data-parallax="0.06">

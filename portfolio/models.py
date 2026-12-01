@@ -6,9 +6,11 @@ from django.urls import reverse
 from django.utils.text import slugify
 
 from .validators import (
+    sanitize_svg_bytes,
     validate_favicon_file,
     validate_hex_color,
     validate_image_size,
+    validate_logo_file,
     validate_pdf_file,
 )
 
@@ -53,8 +55,8 @@ class SiteSettings(models.Model):
         upload_to='branding/',
         blank=True,
         null=True,
-        validators=[validate_image_size],
-        help_text='Optional custom brand logo image. Leave empty to display the FA monogram.',
+        validators=[validate_logo_file],
+        help_text='Optional brand logo: PNG, JPG, WebP, or SVG (SVG is cleaned on upload). Leave empty to show the monogram.',
     )
     favicon = models.FileField(
         upload_to='branding/',
@@ -165,6 +167,19 @@ class SiteSettings(models.Model):
     def whatsapp_clean_url(self) -> str:
         digits = ''.join(ch for ch in (self.whatsapp_number or '') if ch.isdigit())
         return f'https://wa.me/{digits}' if digits else ''
+
+
+    def save(self, *args, **kwargs):
+        # Newly uploaded SVGs (logo or favicon) are rewritten through the allowlist sanitiser.
+        from django.core.files.base import ContentFile
+
+        for field in (self.logo, self.favicon):
+            if field and not field._committed and field.name.lower().endswith('.svg'):
+                field.seek(0)
+                cleaned = sanitize_svg_bytes(field.read())
+                field.file = ContentFile(cleaned)
+                field.name = field.name.rsplit('/', 1)[-1]
+        super().save(*args, **kwargs)
 
 
 class NavigationItem(models.Model):
