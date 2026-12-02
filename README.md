@@ -56,6 +56,30 @@ Version Control	Git, GitHub
 Frontend Hosting	Netlify
 Backend Hosting	Render
 
+Architecture Overview
+
+The portfolio uses a separated frontend and backend architecture, combining static frontend delivery with a Django-powered backend and a managed PostgreSQL database.
+
+<p align="center">
+  <img src="faith-akiror-architecture.png" alt="Faith Akiror Portfolio Architecture — Visitors, Netlify frontend, Render Django backend and Neon PostgreSQL database" width="850" />
+</p>
+
+Infrastructure
+
+Component	Platform	Responsibility
+Frontend	Netlify	Hosts the public portfolio
+Backend	Render	Runs Django, APIs and CMS
+Database	Neon PostgreSQL	Stores application data
+
+How It Works
+
+1. Visitors access the portfolio through the frontend.
+2. The frontend communicates with the backend for supported API operations.
+3. Django processes requests and interacts with the database.
+4. Portfolio content is managed through the content management system.
+
+This architecture allows the frontend and backend to be deployed independently while maintaining a central content management system.
+
 Areas of Work
 
 My portfolio brings together different areas of technology and creativity:
@@ -88,8 +112,6 @@ Live Portfolio
   </a>
 </p>
 
-Live Website: https://faithakiror.netlify.app/
-
 About the Developer
 
 I’m Faith Akiror, a software developer, creative designer, and purpose-driven builder from Uganda.
@@ -115,7 +137,7 @@ Connect With Me
 ⸻
 
 <p align="center">
-  <strong>Build with purpose. Design with empathy. Grow in public.</strong>
+  <strong>Driven by purpose. Inspired by creativity. Powered by technology.</strong>
   <br />
   <sub>© Faith Akiror. All rights reserved.</sub>
 </p>
