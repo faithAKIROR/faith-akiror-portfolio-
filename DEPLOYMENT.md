@@ -75,6 +75,17 @@ A complete [render.yaml](render.yaml) is included in the root directory.
 | `BREVO_SENDER_NAME` | Sender display name (optional) |
 | `BREVO_TIMEOUT_SECONDS` | Seconds to wait for Brevo before failing (default `10`) |
 
+## 3b. Netlify (public frontend) + Render (Django) + Neon (database)
+
+- **Netlify** serves only `netlify-publish/` (homepage, project pages, CSS, JS, images). It has no build command.
+  Regenerate it with `bash scripts/build_netlify_publish.sh` after changing the site, then commit.
+  `netlify.toml` sends `/cv/download/` and `/studio-admin/*` to Render.
+- **Render** runs Django: CMS, `/api/v1/` JSON API, contact processing, CV download and media.
+  Add this Render env var: `DJANGO_CORS_ALLOWED_ORIGINS=https://<your-netlify-site>.netlify.app`
+  (plus your custom domain if you add one).
+- **Neon** stays the PostgreSQL database. Its connection string lives only in Render's `DATABASE_URL`.
+- The frontend's backend URL is set once in `static/js/config.js` (`apiBase`). Keep it in sync with `netlify.toml`.
+
 ---
 
 ## 4. Local Running & Testing

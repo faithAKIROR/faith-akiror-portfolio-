@@ -55,11 +55,13 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'django.contrib.sitemaps',
     'rest_framework',
+    'corsheaders',
     'portfolio.apps.PortfolioConfig',
 ]
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    'corsheaders.middleware.CorsMiddleware',
     'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
@@ -149,6 +151,15 @@ EMAIL_HOST_PASSWORD = os.environ.get('EMAIL_HOST_PASSWORD', '')
 EMAIL_TIMEOUT = int(os.environ.get('EMAIL_TIMEOUT', '10'))  # never let an SMTP socket hang a request
 DEFAULT_FROM_EMAIL = os.environ.get('DEFAULT_FROM_EMAIL', 'noreply@faithakilor.dev')
 CONTACT_RECIPIENT_EMAIL = os.environ.get('CONTACT_RECIPIENT_EMAIL', '')
+
+# CORS: the Netlify-hosted public frontend calls the JSON API on Render.
+# Only /api/ is opened to other origins. Set DJANGO_CORS_ALLOWED_ORIGINS to the
+# Netlify site origin(s), comma-separated, e.g. https://your-site.netlify.app
+CORS_ALLOWED_ORIGINS = [
+    o.strip() for o in os.environ.get('DJANGO_CORS_ALLOWED_ORIGINS', '').split(',') if o.strip()
+]
+CORS_URLS_REGEX = r'^/api/.*$'
+CORS_ALLOW_METHODS = ['GET', 'POST', 'OPTIONS']
 
 # Brevo transactional email API (used for contact form messages).
 # BREVO_SENDER_EMAIL must be a sender verified in the Brevo account.

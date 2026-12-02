@@ -287,6 +287,9 @@
   const submitBtn = document.getElementById('contact-submit-btn');
 
   if (contactForm && statusEl && submitBtn) {
+    // Backend base comes from js/config.js (empty = same origin when served by Django).
+    const API_BASE = ((window.PORTFOLIO_CONFIG && window.PORTFOLIO_CONFIG.apiBase) || '').replace(/\/$/, '');
+    const CONTACT_ENDPOINT = `${API_BASE}/api/v1/contact/`;
     const REQUEST_TIMEOUT_MS = 25000; // the server gives up on Brevo after 10 s
     const FIELD_LABELS = {
       name: 'Your Name',
@@ -383,7 +386,7 @@
       const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
 
       try {
-        const response = await fetch(contactForm.action, {
+        const response = await fetch(CONTACT_ENDPOINT, {
           method: 'POST',
           headers: { 'X-Requested-With': 'XMLHttpRequest', Accept: 'application/json' },
           body: new FormData(contactForm),
