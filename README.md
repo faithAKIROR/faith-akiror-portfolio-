@@ -1,129 +1,121 @@
-# Faith Akiror — Portfolio & Content Management System
+Faith Akiror — Personal Portfolio
 
-A production-ready, database-driven personal portfolio and Content Management System (CMS) built with **Python**, **Django**, and **Django REST Framework** for **Faith Akiror** (Full-Stack Developer, UI/UX Designer, Graphic Designer, and Creative Technologist based in Uganda).
+<p align="center">
+  <img src="https://img.shields.io/badge/STATUS-LIVE-success?style=for-the-badge" alt="Live Status" />
+  <img src="https://img.shields.io/badge/PYTHON-3.11-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python" />
+  <img src="https://img.shields.io/badge/DJANGO-5.1-092E20?style=for-the-badge&logo=django&logoColor=white" alt="Django" />
+  <img src="https://img.shields.io/badge/JAVASCRIPT-ES6+-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black" alt="JavaScript" />
+  <img src="https://img.shields.io/badge/POSTGRESQL-DATABASE-4169E1?style=for-the-badge&logo=postgresql&logoColor=white" alt="PostgreSQL" />
+  <img src="https://img.shields.io/badge/RESPONSIVE-DESIGN-8A2BE2?style=for-the-badge" alt="Responsive Design" />
+</p>
+<p align="center">
+  <a href="https://faithakiror.netlify.app/">
+    <img src="https://img.shields.io/badge/EXPLORE%20PORTFOLIO-Visit%20Website-30cd42?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Visit Portfolio" />
+  </a>
+</p>
+<p align="center">
+  <strong>Building meaningful digital experiences through technology, design, and purpose.</strong>
+</p>
 
-> **Brand Statement:** “Building meaningful digital experiences through technology, design, and purpose.”
+⸻
 
----
+About the Project
 
-## Key Features
+Welcome to my personal portfolio — a digital space showcasing my journey, skills, creativity, and work across software development, UI/UX design, graphic design, and digital innovation.
 
-- **100% Database-Driven CMS:** Edit global identity, brand colors, navigation items, section order/visibility, hero animated headlines, portrait, biography, experience timeline, professional development, projects, multi-image UI/UX mockups, skills, education/certifications, social links, and contact settings directly in Django Admin without touching source code.
-- **UI/UX & Digital Product Design Showcase:** Dedicated showcase supporting mobile device mockups (iOS/Android), desktop browser previews, problem/process/solution case studies, multi-screenshot galleries, and Figma prototype links.
-- **Project Portfolio & Category Filtering:** Supports all 8 project categories (*Mobile App Design*, *Web App Design*, *Website Design*, *UI/UX Case Study*, *Dashboard Design*, *Graphic Design*, *Branding and Visual Identity*, *Full-Stack Development*) with instant filtering and dedicated case study detail pages (`/projects/<slug>/`), plus read-only DRF endpoints (`/api/v1/projects/`).
-- **Genuine CV PDF Download System:** Upload or replace the CV PDF via Django Admin. Validates real PDF headers (`%PDF-`), verifies file existence before serving, streams with `Content-Type: application/pdf` and `Faith_Akiror_CV.pdf` download filename, and displays a helpful message if no PDF is uploaded yet.
-- **Secure Contact Form:** Server-side validation, CSRF protection, honeypot spam protection, IP rate limiting, database persistence (`ContactMessage`), and environment-configured email delivery.
-- **Draft & Preview Workflow:** Mark projects, experiences, or education items as *Draft* and preview them safely when logged in as staff via `?preview=1`.
-- **SEO & Accessibility:** Semantic HTML5, keyboard navigation, `prefers-reduced-motion` support, Open Graph metadata, JSON-LD structured data, dynamic `/sitemap.xml`, and `/robots.txt`.
+Built with a combination of modern frontend technologies and a Django-powered backend, the platform brings together my professional identity and creative work in one place.
 
----
+Beyond showcasing projects, the platform includes a customised content management experience that makes it possible to maintain and update portfolio content efficiently.
 
-## Technology Stack
+Key Features
 
-- **Backend:** Python 3.11+, Django 5.1, Django REST Framework, Pillow
-- **Database:** SQLite (local development) / PostgreSQL via `DATABASE_URL` (production)
-- **Static & Media Serving:** WhiteNoise (static files), Django `FileSystemStorage` (media uploads; ready for S3/cloud storage in production)
-- **Frontend:** Django Templates, custom CSS design system (`static/css/main.css`), vanilla JavaScript (`static/js/main.js`), Lucide Icons (`static/vendor/lucide.min.js`)
-- **Testing:** `pytest` & `pytest-django`
+* Personal Brand Showcase — A professional introduction, biography, career journey, and areas of expertise.
+* Dynamic Project Portfolio — Organised presentations of software, websites, applications, and creative projects.
+* UI/UX Design Showcase — Selected interface designs, visual concepts, and digital product experiences.
+* Professional Experience — Education, certifications, skills, and professional development.
+* Content Management System — A customised dashboard for managing portfolio content.
+* CV Access — A downloadable professional résumé.
+* Contact Integration — A channel for professional enquiries and collaboration.
+* Responsive Interface — An experience designed for mobile, tablet, and desktop devices.
+* Modern Visual Design — Clean layouts, subtle animations, and user-focused interactions.
 
----
+Technology Stack
 
-## Local Development Setup
+<p align="left">
+  <img src="https://skillicons.dev/icons?i=python,django,js,html,css,postgres,git,github,netlify" alt="Technology stack" />
+</p>
 
-### 1. Create and activate a virtual environment
+Category	Technologies
+Backend	Python, Django
+API	Django REST Framework
+Frontend	HTML5, CSS3, JavaScript
+Database	PostgreSQL
+Icons	Lucide
+Testing	Pytest, Pytest-Django
+Version Control	Git, GitHub
+Frontend Hosting	Netlify
+Backend Hosting	Render
 
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-# For tests and lint only:
-pip install -r requirements-dev.txt
-```
+Areas of Work
 
-### 2. Configure environment variables
+My portfolio brings together different areas of technology and creativity:
 
-Copy `.env.example` to `.env` and update values as needed:
+* Full-Stack Development
+* Web Application Development
+* UI/UX and Product Design
+* Mobile Application Interface Design
+* Website Design
+* Dashboard Design
+* Graphic Design
+* Branding and Visual Identity
+* Creative Technology
 
-```bash
-cp .env.example .env
-```
+Design Philosophy
 
-Key environment variables:
+I believe good digital experiences should be functional, accessible, intuitive, and meaningful.
 
-| Variable | Description | Local Default |
-|---|---|---|
-| `DJANGO_SECRET_KEY` | Cryptographic signing key | Dev fallback when `DJANGO_DEBUG=True` |
-| `DJANGO_DEBUG` | Enable debug mode (`True` / `False`) | `True` |
-| `DJANGO_ALLOWED_HOSTS` | Comma-separated hostnames | `localhost,127.0.0.1` |
-| `DJANGO_CSRF_TRUSTED_ORIGINS` | Comma-separated trusted origins | `http://localhost:8000,http://127.0.0.1:8000` |
-| `DJANGO_ADMIN_URL` | Protected URL path for Django Admin | `studio-admin/` |
-| `DJANGO_SECURE_SSL` | Enforce HTTPS redirect & secure cookies (`False` locally, `True` in prod) | `False` |
-| `DATABASE_URL` | PostgreSQL connection string (`postgres://...`). Leave empty for local SQLite | SQLite (`db.sqlite3`) |
-| `EMAIL_BACKEND` | Django email backend | `django.core.mail.backends.console.EmailBackend` |
-| `EMAIL_HOST` / `EMAIL_PORT` / `EMAIL_USE_TLS` | SMTP server configuration for production | `smtp.gmail.com` / `587` / `True` |
-| `EMAIL_HOST_USER` / `EMAIL_HOST_PASSWORD` | SMTP credentials | Empty |
-| `DEFAULT_FROM_EMAIL` | Sender email address | `noreply@faithakilor.dev` |
-| `CONTACT_RECIPIENT_EMAIL` | Destination inbox for contact inquiries | Empty |
+My approach is guided by three principles:
 
-### 3. Run migrations and seed initial portfolio data
+* Build with purpose — Create solutions that address real needs.
+* Design with empathy — Put people and their experiences at the centre.
+* Grow through innovation — Keep learning, experimenting, and improving.
 
-```bash
-python manage.py migrate
-python manage.py seed_portfolio
-```
+Live Portfolio
 
-### 4. Create an administrator account
+<p align="center">
+  <a href="https://faithakiror.netlify.app/">
+    <img src="https://img.shields.io/badge/Visit%20My%20Portfolio-faithakiror.netlify.app-30cd42?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Visit live portfolio" />
+  </a>
+</p>
 
-```bash
-python manage.py createsuperuser
-```
+Live Website: https://faithakiror.netlify.app/
 
-### 5. Start the development server
+About the Developer
 
-```bash
-python manage.py runserver
-```
+I’m Faith Akiror, a software developer, creative designer, and purpose-driven builder from Uganda.
 
-- Public website: `http://127.0.0.1:8000/`
-- Admin CMS dashboard: `http://127.0.0.1:8000/studio-admin/` (or the path set in `DJANGO_ADMIN_URL`)
+With a background in Human Resource Management and a growing foundation in software engineering and digital design, I bring a people-centred perspective to technology.
 
----
+I’m passionate about building useful digital products, creating meaningful visual experiences, and exploring how technology can contribute to positive change.
 
-## Running Tests & Verification
+Connect With Me
 
-```bash
-python manage.py check
-pytest -v
-```
+<p align="center">
+  <a href="https://github.com/faithAKIROR">
+    <img src="https://img.shields.io/badge/GitHub-181717?style=for-the-badge&logo=github&logoColor=white" alt="GitHub" />
+  </a>
+  <a href="https://www.linkedin.com/in/faith-akiror-44a9a6139/">
+    <img src="https://img.shields.io/badge/LinkedIn-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white" alt="LinkedIn" />
+  </a>
+  <a href="https://faithakiror.netlify.app/">
+    <img src="https://img.shields.io/badge/Portfolio-30cd42?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Portfolio" />
+  </a>
+</p>
 
----
+⸻
 
-## Using the Admin CMS Dashboard
-
-Log in at `/studio-admin/` using your superuser account:
-
-### Upload Your Portrait Photo
-1. Go to **Hero Section** (under *Portfolio Content & CMS*).
-2. Open the active Hero entry, upload your professional photo under **Portrait**, update **Portrait alt** if desired, and click **Save**.
-3. Optionally upload a secondary studio photo in **About Section**.
-
-### Upload or Replace Your CV PDF
-1. Go to **CV Management** (`CVDocument`).
-2. Open **Faith Akiror CV**.
-3. Upload your real `.pdf` file in **Cv file** (non-PDF or empty files are rejected automatically).
-4. Confirm **Download filename** (e.g., `Faith_Akiror_CV.pdf`), ensure **Is visible** and **Is active** are checked, and click **Save**.
-5. Click **Test Download** in the admin row or test `/cv/download/` on the public site.
-
-### Add Your Real Social Links & Contact Email
-1. Go to **Global Site Settings** to set **Contact email**, **Contact recipient email**, and optionally **Whatsapp number**.
-2. Go to **Social Links**, paste your real **LinkedIn**, **GitHub**, and **X** profile URLs, and check **Is visible**. (Unconfigured links stay hidden so visitors never encounter broken links.)
-
-### Manage Projects, Screenshots, & Draft Previews
-- In **Projects & Design Case Studies**, add or edit projects, assign multiple categories, paste real GitHub/Live/Figma links, attach screenshots/mockups inline under **Project Screenshots & Mockups**, set **Status** to *Draft* or *Published*, and click **Preview** to inspect drafts before publishing.
-- In **Page Sections (Order & Headings)**, edit section headings/descriptions, reorder sections, or hide any section without editing code.
-
----
-
-## Production Deployment
-
-See [DEPLOYMENT.md](DEPLOYMENT.md) for the Render blueprint, the environment variables and the production checks (`python manage.py check --deploy`).
+<p align="center">
+  <strong>Build with purpose. Design with empathy. Grow in public.</strong>
+  <br />
+  <sub>© Faith Akiror. All rights reserved.</sub>
+</p>
