@@ -2531,3 +2531,11 @@ a {
     min-height: 44px;
   }
 }
+
+
+/* Mobile hero spacing adjustment */
+@media (max-width: 680px) {
+  .hero__inner {
+    row-gap: 24px;
+  }
+}
