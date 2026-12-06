@@ -132,7 +132,7 @@ if DEBUG or TESTING:
     }
 else:
     STORAGES = {
-        'default': {'BACKEND': 'django.core.files.storage.FileSystemStorage'},
+        'default': {'BACKEND': 'portfolio.storage.CloudinaryMediaStorage'},
         'staticfiles': {'BACKEND': 'whitenoise.storage.CompressedManifestStaticFilesStorage'},
     }
 
