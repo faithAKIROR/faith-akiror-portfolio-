@@ -3,6 +3,7 @@
    ========================================================================== */
 
 :root {
+  color-scheme: light;
   /* Palette: #FAFAFA, #7EFC9F, #236871, #081F26, #0B0B0B.
      Brand colours are also CMS-editable (SiteSettings) and injected by base.html. */
   --brand-primary: #7EFC9F;
