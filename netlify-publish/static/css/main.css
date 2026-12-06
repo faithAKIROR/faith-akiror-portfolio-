@@ -1160,6 +1160,19 @@ a {
   color: var(--ink-dark);
 }
 
+.tech-tag--icon {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.tech-tag__icon {
+  width: 14px;
+  height: 14px;
+  flex: 0 0 14px;
+  display: inline-block;
+}
+
 .tech-tag--dark {
   background: rgba(250, 250, 250, 0.05);
   border-color: var(--border-dark);
@@ -2104,6 +2117,21 @@ a {
   cursor: zoom-in;
 }
 
+.gallery-card__trigger {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: zoom-in;
+}
+
+.gallery-card__trigger:focus-visible {
+  outline: 3px solid var(--accent, #7EFC9F);
+  outline-offset: 4px;
+  border-radius: var(--radius-sm);
+}
+
 .gallery-card--mobile_mockup .gallery-card__frame img {
   aspect-ratio: 9 / 14;
   object-fit: contain;
@@ -2538,4 +2566,34 @@ a {
   .hero__inner {
     row-gap: 24px;
   }
+}
+
+.site-footer__social-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 18px;
+}
+
+.site-footer__social-links a {
+  color: rgba(250, 250, 250, 0.78);
+  font-size: 0.9rem;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.site-footer__social-links a:hover {
+  color: #7EFC9F;
+}
+
+
+/* Organization logos in experience cards */
+.experience-logo {
+  display: block;
+  width: 44px;
+  height: 44px;
+  max-width: 100%;
+  object-fit: contain;
+  object-position: left center;
+  margin-bottom: 10px;
+  border-radius: 6px;
 }

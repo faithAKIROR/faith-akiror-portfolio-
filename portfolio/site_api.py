@@ -3,6 +3,8 @@
 GET /api/v1/site/  -> every piece of published CMS content the public portfolio renders.
 Mirrors the queries in views.home / context_processors so admin edits show up unchanged.
 """
+import re
+
 from django.db.models import Prefetch
 from django.http import JsonResponse
 from django.urls import reverse
@@ -30,6 +32,39 @@ from .models import (
 
 PUBLISHED = {'status': PublishStatus.PUBLISHED, 'is_visible': True}
 
+# Technology icons come from Simple Icons (brand logos) served by jsDelivr.
+# Pinned version so an upstream change cannot silently alter the site.
+# Names without a matching icon get icon_url=None; the frontend shows a generic icon.
+SIMPLE_ICONS_CDN = 'https://cdn.jsdelivr.net/npm/simple-icons@14/icons'
+_ICON_SYMBOLS = (('+', 'plus'), ('#', 'sharp'), ('.', 'dot'))
+
+
+def _icon_slug(name):
+    """Simple Icons file name for a technology: 'Node.js' -> 'nodedotjs', 'C++' -> 'cplusplus'."""
+    text = name.lower()
+    for symbol, word in _ICON_SYMBOLS:
+        text = text.replace(symbol, word)
+    return re.sub(r'[^a-z0-9]', '', text)
+
+
+def _tech_items(names):
+    """Ordered, de-duplicated (case-insensitive) technology objects."""
+    items, seen = [], set()
+    for name in names:
+        if not name:
+            continue
+        key = name.casefold()
+        if key in seen:
+            continue
+        seen.add(key)
+        slug = _icon_slug(name)
+        items.append({
+            'name': name,
+            'icon_slug': slug or None,
+            'icon_url': f'{SIMPLE_ICONS_CDN}/{slug}.svg' if slug else None,
+        })
+    return items
+
 
 def _file_url(request, f):
     try:
@@ -56,22 +91,27 @@ def _project(request, p):
         'primary_category': _cat(p.primary_category),
         'category_slugs': list(p.all_category_slugs), 'category_names': list(p.all_category_names),
         'technologies': list(p.technologies_list),
+        'technology_items': _tech_items(p.technologies_list),
         'project_status': p.project_status, 'status_display': p.get_project_status_display(),
         'cover_image_url': _file_url(request, p.cover_image), 'cover_alt': p.cover_alt,
         'github_url': p.github_url, 'live_demo_url': p.live_demo_url, 'figma_url': p.figma_url,
         'is_design_showcase': p.is_design_showcase, 'device_frame': p.device_frame,
         'problem_statement': p.problem_statement, 'design_process': p.design_process,
         'design_solution': p.design_solution, 'case_study': p.case_study,
-        'is_featured': p.is_featured, 'media': media,
+        'is_featured': p.is_featured, 'display_order': p.display_order,
+        'detail_url': request.build_absolute_uri(p.get_absolute_url()),
+        'media': media,
     }
 
 
-def _exp(e):
+def _exp(request, e):
     return {
         'job_title': e.job_title, 'company': e.company, 'location': e.location,
         'date_range': e.date_range_display, 'employment_type_display': e.get_employment_type_display(),
+        'company_logo_url': _file_url(request, e.company_logo),
         'summary': e.summary, 'responsibilities': list(e.responsibilities_list),
         'achievements': list(e.achievements_list), 'technologies': list(e.technologies_list),
+        'technology_items': _tech_items(e.technologies_list),
     }
 
 
@@ -93,6 +133,8 @@ def site_content(request):
     projects = (
         Project.objects.filter(**PUBLISHED).select_related('primary_category')
         .prefetch_related('categories', Prefetch('media_items', queryset=ProjectMedia.objects.filter(is_visible=True)))
+        # Featured first, then the CMS display order. One list, no duplicates.
+        .order_by('-is_featured', 'display_order', '-updated_at', 'id')
     )
     edu = EducationCertification.objects.filter(**PUBLISHED)
     exps = Experience.objects.filter(**PUBLISHED)
@@ -149,8 +191,8 @@ def site_content(request):
             {'title': h.title, 'description': h.description, 'icon_name': h.icon_name}
             for h in AboutHighlight.objects.filter(is_visible=True)
         ],
-        'work_experiences': [_exp(e) for e in exps.filter(track=Experience.Track.WORK)],
-        'dev_experiences': [_exp(e) for e in exps.filter(track=Experience.Track.DEVELOPMENT)],
+        'work_experiences': [_exp(request, e) for e in exps.filter(track=Experience.Track.WORK)],
+        'dev_experiences': [_exp(request, e) for e in exps.filter(track=Experience.Track.DEVELOPMENT)],
         'categories': [_cat(c) for c in ProjectCategory.objects.filter(is_visible=True)],
         'projects': [_project(request, p) for p in projects],
         'skill_categories': [

@@ -80,63 +80,86 @@
     });
   }
 
-  // 4. Hero Animated Role Titles (Typewriter / Fade / Slide)
+  // 4. Hero Animated Role Titles (CMS-restartable).
   const typedEl = document.getElementById('hero-typed');
   const titlesDataEl = document.getElementById('animated-titles-data');
 
-  if (typedEl && titlesDataEl && !prefersReducedMotion) {
-    let titles = [];
-    try {
-      titles = JSON.parse(titlesDataEl.textContent || '[]');
-    } catch (_) {
-      titles = [];
-    }
+  let heroAnimationTimer = null;
+  let heroAnimationInterval = null;
+  let heroFadeTimer = null;
 
-    if (Array.isArray(titles) && titles.length > 1) {
-      const mode = typedEl.dataset.animationType || 'typewriter';
-      const speed = Math.max(25, parseInt(typedEl.dataset.speed || '70', 10));
-      const pause = Math.max(600, parseInt(typedEl.dataset.pause || '1800', 10));
-      let index = 0;
+  const startHeroAnimation = (incomingTitles) => {
+    if (!typedEl) return;
 
-      if (mode === 'typewriter') {
-        let charIndex = titles[0].length;
-        let deleting = true;
+    window.clearTimeout(heroAnimationTimer);
+    window.clearInterval(heroAnimationInterval);
+    window.clearTimeout(heroFadeTimer);
 
-        const tick = () => {
-          const current = titles[index];
-          if (deleting) {
-            charIndex = Math.max(0, charIndex - 1);
-            typedEl.textContent = current.slice(0, charIndex);
-            if (charIndex === 0) {
-              deleting = false;
-              index = (index + 1) % titles.length;
-              window.setTimeout(tick, 320);
-            } else {
-              window.setTimeout(tick, Math.max(25, Math.round(speed * 0.55)));
-            }
-          } else {
-            charIndex = Math.min(current.length, charIndex + 1);
-            typedEl.textContent = current.slice(0, charIndex);
-            if (charIndex === current.length) {
-              deleting = true;
-              window.setTimeout(tick, pause);
-            } else {
-              window.setTimeout(tick, speed);
-            }
-          }
-        };
+    const titles = Array.isArray(incomingTitles)
+      ? incomingTitles.filter((item) => typeof item === 'string' && item.trim()).map((item) => item.trim())
+      : [];
 
-        window.setTimeout(tick, pause);
-      } else {
-        window.setInterval(() => {
-          typedEl.classList.add('is-fading');
-          window.setTimeout(() => {
+    if (!titles.length) return;
+
+    typedEl.textContent = titles[0];
+
+    if (prefersReducedMotion || titles.length < 2) return;
+
+    const mode = typedEl.dataset.animationType || 'typewriter';
+    const speed = Math.max(25, parseInt(typedEl.dataset.speed || '70', 10));
+    const pause = Math.max(600, parseInt(typedEl.dataset.pause || '1800', 10));
+    let index = 0;
+
+    if (mode === 'typewriter') {
+      let charIndex = titles[0].length;
+      let deleting = true;
+
+      const tick = () => {
+        const current = titles[index];
+
+        if (deleting) {
+          charIndex = Math.max(0, charIndex - 1);
+          typedEl.textContent = current.slice(0, charIndex);
+
+          if (charIndex === 0) {
+            deleting = false;
             index = (index + 1) % titles.length;
-            typedEl.textContent = titles[index];
-            typedEl.classList.remove('is-fading');
-          }, 260);
-        }, pause + 400);
-      }
+            heroAnimationTimer = window.setTimeout(tick, 320);
+          } else {
+            heroAnimationTimer = window.setTimeout(tick, Math.max(25, Math.round(speed * 0.55)));
+          }
+        } else {
+          charIndex = Math.min(current.length, charIndex + 1);
+          typedEl.textContent = current.slice(0, charIndex);
+
+          if (charIndex === current.length) {
+            deleting = true;
+            heroAnimationTimer = window.setTimeout(tick, pause);
+          } else {
+            heroAnimationTimer = window.setTimeout(tick, speed);
+          }
+        }
+      };
+
+      heroAnimationTimer = window.setTimeout(tick, pause);
+    } else {
+      heroAnimationInterval = window.setInterval(() => {
+        typedEl.classList.add('is-fading');
+
+        heroFadeTimer = window.setTimeout(() => {
+          index = (index + 1) % titles.length;
+          typedEl.textContent = titles[index];
+          typedEl.classList.remove('is-fading');
+        }, 260);
+      }, pause + 400);
+    }
+  };
+
+  if (typedEl && titlesDataEl) {
+    try {
+      startHeroAnimation(JSON.parse(titlesDataEl.textContent || '[]'));
+    } catch (_) {
+      startHeroAnimation([typedEl.textContent]);
     }
   }
 
@@ -180,12 +203,415 @@
     }
   }
 
-  // 7. Instant Project Category Filtering (progressive enhancement)
-  const filterPills = document.querySelectorAll('.filter-pill[data-filter]');
-  const projectCards = document.querySelectorAll('#projects-grid .project-card');
-  const emptyClient = document.getElementById('projects-empty-client');
+  // 7. Projects: CMS-driven grid (progressive enhancement).
+  // The static cards in index.html stay as the fallback if the API is unreachable.
+  const projectsGrid = document.getElementById('projects-grid');
+  const filterBar = document.querySelector('.filter-bar');
+  const PROJECTS_API_BASE = ((window.PORTFOLIO_CONFIG && window.PORTFOLIO_CONFIG.apiBase) || '').replace(/\/$/, '');
 
-  if (filterPills.length && projectCards.length) {
+  // Reuse one CMS request across all homepage sections.
+  // Each section receives its own response clone.
+  let siteContentRequest = null;
+  const fetchSiteContent = () => {
+    if (!siteContentRequest) {
+      siteContentRequest = fetch(`${PROJECTS_API_BASE}/api/v1/site/`);
+    }
+    return siteContentRequest.then((response) => response.clone());
+  };
+
+
+  const el = (tag, className, text) => {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined && text !== null) node.textContent = text;
+    return node;
+  };
+
+
+  const safeHttpUrl = (value) => {
+    if (typeof value !== 'string' || !value.trim()) return null;
+    try {
+      const url = new URL(value.trim());
+      return ['http:', 'https:'].includes(url.protocol) && url.hostname
+        ? url.href
+        : null;
+    } catch (_) {
+      return null;
+    }
+  };
+
+  const safeNavHref = (value) => {
+    if (typeof value !== 'string') return null;
+    const href = value.trim();
+    if (!href || href.includes('\\')) return null;
+    if (href.startsWith('#')) return href;
+    if (href.startsWith('/') && !href.startsWith('//')) return href;
+    return safeHttpUrl(href);
+  };
+
+  const safeSocialHref = (value) => {
+    if (typeof value !== 'string' || !value.trim()) return null;
+    try {
+      const url = new URL(value.trim());
+      if (url.protocol === 'https:' && url.hostname) return url.href;
+      if (url.protocol === 'mailto:' && url.pathname && !/[\r\n]/.test(url.pathname)) {
+        return url.href;
+      }
+    } catch (_) {}
+    return null;
+  };
+
+
+  // CMS-driven site identity, hero, About, navigation and section copy.
+  fetchSiteContent()
+    .then((response) => {
+      if (!response.ok) throw new Error('Could not load site content');
+      return response.json();
+    })
+    .then((data) => {
+      const settings = data.settings || {};
+      const hero = data.hero || {};
+      const about = data.about || {};
+      const titles = Array.isArray(data.animated_titles) ? data.animated_titles : [];
+
+      const setText = (selector, value) => {
+        const node = document.querySelector(selector);
+        if (node && typeof value === 'string') node.textContent = value;
+      };
+
+      // Branding and identity.
+      document.querySelectorAll('.brand-mark__name').forEach((node) => {
+        if (settings.full_name) node.textContent = settings.full_name;
+      });
+      document.querySelectorAll('.brand-mark__monogram').forEach((node) => {
+        if (settings.monogram) node.textContent = settings.monogram;
+      });
+      document.querySelectorAll('.brand-mark__role').forEach((node) => {
+        if (settings.professional_title) node.textContent = settings.professional_title;
+      });
+
+      // Hero content and animation settings.
+      setText('.hero__greeting', hero.greeting);
+      setText('.hero__intro', hero.introduction);
+      setText('.hero__meta span:last-child',
+        [settings.location, settings.professional_title].filter(Boolean).join(' · '));
+      setText('.portrait-frame__quote', about.brand_statement || settings.brand_statement);
+
+      if (typedEl) {
+        if (hero.animation_type) typedEl.dataset.animationType = hero.animation_type;
+        if (hero.animation_speed_ms) typedEl.dataset.speed = String(hero.animation_speed_ms);
+        if (hero.animation_pause_ms) typedEl.dataset.pause = String(hero.animation_pause_ms);
+      }
+
+      if (titlesDataEl && titles.length) {
+        titlesDataEl.textContent = JSON.stringify(titles);
+        startHeroAnimation(titles);
+      }
+
+      // About section.
+      setText('#about-heading', (data.sections || []).find((item) => item.key === 'about')?.heading);
+      setText('.about-body__heading', about.heading);
+      setText('.about-body__lead', about.lead_statement);
+      setText('.editorial-manifesto__quote', about.brand_statement);
+      setText('.about-transition__title', about.hr_transition_title);
+
+      const paragraphTexts = Array.isArray(about.paragraphs)
+        ? about.paragraphs
+            .filter((paragraph) => typeof paragraph === 'string')
+            .flatMap((paragraph) => paragraph.split(/\r?\n\s*\r?\n/))
+            .map((paragraph) => paragraph.trim())
+            .filter(Boolean)
+        : [];
+
+      if (paragraphTexts.length) {
+        const existing = Array.from(document.querySelectorAll('.about-body__text'));
+        const first = existing[0];
+        const transition = document.querySelector('.about-transition');
+        const parent = first?.parentNode || transition?.parentNode;
+
+        if (parent) {
+          const fragment = document.createDocumentFragment();
+          paragraphTexts.forEach((paragraph) => {
+            fragment.appendChild(el('p', 'about-body__text', paragraph));
+          });
+
+          if (first) {
+            first.replaceWith(fragment);
+          } else if (transition) {
+            parent.insertBefore(fragment, transition);
+          }
+
+          existing.slice(1).forEach((node) => node.remove());
+        }
+      }
+
+      setText('.about-transition p', about.hr_transition_story);
+
+      if (Array.isArray(data.about_highlights)) {
+        const pillars = document.querySelector('.about-pillars');
+        if (pillars) {
+          const fragment = document.createDocumentFragment();
+          data.about_highlights.forEach((item) => {
+            const article = el('article', 'pillar-item');
+            const iconWrap = el('span', 'pillar-item__icon');
+            iconWrap.setAttribute('aria-hidden', 'true');
+            const icon = el('i');
+            icon.setAttribute('data-lucide', item.icon_name || 'sparkles');
+            iconWrap.appendChild(icon);
+
+            const content = el('div');
+            content.appendChild(el('h4', 'pillar-item__title', item.title || ''));
+            content.appendChild(el('p', 'pillar-item__desc', item.description || ''));
+            article.append(iconWrap, content);
+            fragment.appendChild(article);
+          });
+          pillars.replaceChildren(fragment);
+        }
+      }
+
+      // CMS section headings, eyebrow labels and descriptions.
+      const sectionTargets = {
+        experience: '#experience-heading',
+        design: '#design-heading',
+        projects: '#projects-heading',
+        skills: '#skills-heading',
+        education: '#education-heading',
+        contact: '#contact-heading'
+      };
+
+      (data.sections || []).forEach((section) => {
+        const headingSelector = sectionTargets[section.key];
+        if (headingSelector) setText(headingSelector, section.heading);
+
+        const sectionNode = document.getElementById(section.key);
+        if (sectionNode) {
+          setText(`#${section.key} .eyebrow`, section.eyebrow);
+          setText(`#${section.key} .section-subtitle`, section.description);
+          if (section.key === 'contact') setText('.contact-info__copy', section.description);
+        }
+      });
+
+      // Navigation lists: desktop, mobile and footer.
+      const renderNav = (selector, className) => {
+        const list = document.querySelector(selector);
+        if (!list || !Array.isArray(data.nav)) return;
+
+        const fragment = document.createDocumentFragment();
+        data.nav.forEach((item) => {
+          const href = safeNavHref(item.href);
+          if (!item.label || !href) return;
+          const li = el('li');
+          const link = el('a', className, item.label);
+          link.href = href;
+          if (item.open_in_new_tab) {
+            link.target = '_blank';
+            link.rel = 'noopener noreferrer';
+          }
+          li.appendChild(link);
+          fragment.appendChild(li);
+        });
+        list.replaceChildren(fragment);
+      };
+
+      renderNav('.site-nav__list', 'site-nav__link');
+      renderNav('.mobile-drawer__list', 'mobile-drawer__link');
+      renderNav('.site-footer__nav ul', '');
+
+      // Close the mobile drawer when a CMS-rendered link is selected.
+      if (mobileDrawer && navToggle && !mobileDrawer.dataset.cmsNavHandler) {
+        mobileDrawer.dataset.cmsNavHandler = 'true';
+        mobileDrawer.addEventListener('click', (event) => {
+          if (event.target.closest('a') && mobileDrawer.classList.contains('is-open')) {
+            navToggle.click();
+          }
+        });
+      }
+
+      // Footer content and copyright.
+      setText('.site-footer__tagline', settings.footer_tagline);
+      setText('.site-footer__note', settings.footer_note);
+      setText('.site-footer__bottom p:first-child',
+        `© ${new Date().getFullYear()} ${settings.copyright_text || settings.full_name || ''}`);
+
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
+    })
+    .catch((error) => {
+      console.warn('CMS site content could not be loaded; keeping the built-in content:', error);
+    });
+
+  const externalLink = (href, label, title, iconName) => {
+    const safeHref = safeHttpUrl(href);
+    if (!safeHref) return null;
+
+    const a = el('a');
+    a.href = safeHref;
+    a.target = '_blank';
+    a.rel = 'noopener noreferrer';
+    a.setAttribute('aria-label', label);
+    a.title = title;
+    const icon = el('i');
+    icon.setAttribute('data-lucide', iconName);
+    icon.setAttribute('aria-hidden', 'true');
+    a.appendChild(icon);
+    return a;
+  };
+
+  // Technology chip: brand icon (Simple Icons) with a generic fallback, a tooltip and a visible text label.
+  const techChip = (item) => {
+    const chip = el('span', 'tech-tag tech-tag--icon');
+    chip.title = item.name;
+
+    const makeGeneric = () => {
+      const icon = el('i', 'tech-tag__icon');
+      icon.setAttribute('data-lucide', 'code-2');
+      icon.setAttribute('aria-hidden', 'true');
+      return icon;
+    };
+
+    const iconHref = safeHttpUrl(item.icon_url);
+    if (iconHref) {
+      const img = new Image(14, 14);
+      img.alt = '';
+      img.decoding = 'async';
+      img.loading = 'lazy';
+      img.className = 'tech-tag__icon';
+      img.onerror = () => {
+        img.replaceWith(makeGeneric());
+        if (window.lucide) window.lucide.createIcons();
+      };
+      img.src = iconHref;
+      chip.appendChild(img);
+    } else {
+      chip.appendChild(makeGeneric());
+    }
+
+    chip.appendChild(el('span', 'tech-tag__name', item.name));
+    return chip;
+  };
+
+  const projectCard = (project) => {
+    if (typeof project.slug !== 'string' || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(project.slug)) {
+      return null;
+    }
+
+    const card = el('article', 'project-card' + (project.is_featured ? ' project-card--featured' : ''));
+    card.dataset.categories = (project.category_slugs || []).join(',');
+    card.classList.add('is-revealed');
+
+    const href = `projects/${project.slug}/`;
+    const primary = project.primary_category ? project.primary_category.name : '';
+    const statusText = project.status_display || '';
+
+    // Cover image, or the text plate when no cover is uploaded.
+    const media = el('a', 'project-card__media');
+    media.href = href;
+    media.setAttribute('aria-label', `View ${project.name} details`);
+    const coverHref = safeHttpUrl(project.cover_image_url);
+    if (coverHref) {
+      const img = new Image();
+      img.alt = project.cover_alt || project.name;
+      img.loading = 'lazy';
+      img.decoding = 'async';
+      img.src = coverHref;
+      media.appendChild(img);
+    } else {
+      const plate = el('div', 'project-card__plate');
+      plate.appendChild(el('span', 'project-card__plate-cat', primary));
+      plate.appendChild(el('span', 'project-card__plate-title', project.name));
+      plate.appendChild(el('span', 'project-card__plate-status', statusText));
+      media.appendChild(plate);
+    }
+    card.appendChild(media);
+
+    const body = el('div', 'project-card__body');
+    const top = el('div', 'project-card__top');
+    if (project.is_featured) top.appendChild(el('span', 'badge badge--outline', 'Featured'));
+    if (primary) top.appendChild(el('span', 'badge badge--primary', primary));
+    if (statusText) top.appendChild(el('span', 'badge badge--neutral', statusText));
+    body.appendChild(top);
+
+    const title = el('h3', 'project-card__title');
+    const titleLink = el('a', null, project.name);
+    titleLink.href = href;
+    title.appendChild(titleLink);
+    body.appendChild(title);
+
+    body.appendChild(el('p', 'project-card__desc', project.short_description || ''));
+
+    const items = Array.isArray(project.technology_items) ? project.technology_items : [];
+    if (items.length) {
+      const row = el('div', 'tag-row');
+      items.slice(0, 8).forEach((item) => row.appendChild(techChip(item)));
+      body.appendChild(row);
+    }
+
+    const footer = el('div', 'project-card__footer');
+    const explore = el('a', 'project-card__link');
+    explore.href = href;
+    explore.appendChild(el('span', null, 'Explore Project'));
+    const arrow = el('i');
+    arrow.setAttribute('data-lucide', 'arrow-up-right');
+    arrow.setAttribute('aria-hidden', 'true');
+    explore.appendChild(arrow);
+    footer.appendChild(explore);
+
+    // Only the links the CMS actually has are shown.
+    const ext = el('div', 'project-card__ext');
+    const projectLinks = [
+      externalLink(project.github_url, `${project.name} GitHub repository`, 'GitHub', 'github'),
+      externalLink(project.figma_url, `${project.name} Figma prototype`, 'Figma', 'figma'),
+      externalLink(project.live_demo_url, `${project.name} Live demo`, 'Live Site', 'external-link'),
+    ];
+
+    projectLinks.forEach((link) => {
+      if (link) ext.appendChild(link);
+    });
+    if (ext.children.length) footer.appendChild(ext);
+
+    body.appendChild(footer);
+    card.appendChild(body);
+    return card;
+  };
+
+  const renderProjects = (data) => {
+    const projects = Array.isArray(data.projects) ? data.projects : [];
+    const categories = Array.isArray(data.categories) ? data.categories : [];
+
+    if (filterBar) {
+      const selected = new URLSearchParams(window.location.search).get('category') || 'all';
+      const pill = (slug, label) => {
+        const a = el('a', 'filter-pill' + (selected === slug ? ' is-active' : ''), label);
+        a.href = `?category=${encodeURIComponent(slug)}#projects`;
+        a.dataset.filter = slug;
+        a.setAttribute('role', 'tab');
+        a.setAttribute('aria-selected', String(selected === slug));
+        return a;
+      };
+      filterBar.replaceChildren(
+        pill('all', 'All Work'),
+        ...categories.map((cat) => pill(cat.slug, cat.name)),
+      );
+    }
+
+    projectsGrid.replaceChildren(...projects.map(projectCard).filter(Boolean));
+    if (window.lucide) window.lucide.createIcons();
+    bindProjectFilters();
+
+    // Keep a shared "?category=" link working: apply the active pill's filter.
+    const active = filterBar && filterBar.querySelector('.filter-pill.is-active');
+    if (active && active.dataset.filter !== 'all') active.click();
+  };
+
+  // Instant category filtering (progressive enhancement). Re-run after the CMS render.
+  const bindProjectFilters = () => {
+    const filterPills = document.querySelectorAll('.filter-pill[data-filter]');
+    const projectCards = document.querySelectorAll('#projects-grid .project-card');
+    const emptyClient = document.getElementById('projects-empty-client');
+
+    if (!filterPills.length || !projectCards.length) return;
+
     filterPills.forEach((pill) => {
       pill.addEventListener('click', (e) => {
         e.preventDefault();
@@ -223,6 +649,22 @@
         }
       });
     });
+  };
+
+  bindProjectFilters();
+
+  if (projectsGrid) {
+    fetchSiteContent()
+      .then((response) => {
+        if (!response.ok) throw new Error('Could not load projects');
+        return response.json();
+      })
+      .then((data) => {
+        if (Array.isArray(data.projects) && data.projects.length) renderProjects(data);
+      })
+      .catch((error) => {
+        console.warn('Projects could not be loaded from the CMS, showing the built-in list:', error);
+      });
   }
 
   // 8. Lightbox Modal for Screenshots & Mockups
@@ -245,19 +687,31 @@
       lightboxOpener = null;
     };
 
-    document.querySelectorAll('.lightbox-trigger').forEach((trigger) => {
-      trigger.addEventListener('click', () => {
-        const src = trigger.dataset.lightboxSrc || trigger.getAttribute('src');
-        const cap = trigger.dataset.lightboxCaption || '';
-        if (!src) return;
-        lightboxOpener = trigger;
-        lightboxImg.src = src;
-        lightboxImg.alt = cap || 'Project preview';
-        lightboxCaption.textContent = cap;
-        lightbox.classList.add('is-open');
-        lightbox.setAttribute('aria-hidden', 'false');
-        if (lightboxClose) lightboxClose.focus({ preventScroll: true });
-      });
+    // Event delegation also supports gallery images added after the page loads.
+    document.addEventListener('click', (event) => {
+      const trigger = event.target.closest('.lightbox-trigger');
+      if (!trigger) return;
+
+      const srcValue = trigger.dataset.lightboxSrc || trigger.getAttribute('src');
+      const cap = trigger.dataset.lightboxCaption || '';
+      if (!srcValue) return;
+
+      let src;
+      try {
+        const parsed = new URL(srcValue, window.location.href);
+        if (!['http:', 'https:'].includes(parsed.protocol)) return;
+        src = parsed.href;
+      } catch (_) {
+        return;
+      }
+
+      lightboxOpener = trigger;
+      lightboxImg.src = src;
+      lightboxImg.alt = cap || 'Project preview';
+      lightboxCaption.textContent = cap;
+      lightbox.classList.add('is-open');
+      lightbox.setAttribute('aria-hidden', 'false');
+      if (lightboxClose) lightboxClose.focus({ preventScroll: true });
     });
 
     if (lightboxClose) {
@@ -276,6 +730,415 @@
         trapTab(e, lightbox);
       }
     });
+  }
+
+
+  // Load the current case-study gallery from its matching published CMS project.
+  // Static case-study content remains available if the API or media is unavailable.
+  const caseStudy = document.querySelector('.case-study');
+
+  if (caseStudy) {
+    fetchSiteContent()
+      .then((response) => {
+        if (!response.ok) throw new Error('Could not load project gallery data');
+        return response.json();
+      })
+      .then((data) => {
+        const pathParts = window.location.pathname.split('/').filter(Boolean);
+        const currentSlug = pathParts[pathParts.length - 1] || '';
+        const projects = Array.isArray(data.projects) ? data.projects : [];
+        const project = projects.find((item) => item.slug === currentSlug);
+
+        if (!project || !Array.isArray(project.media)) return;
+
+        const mediaItems = project.media
+          .map((item) => ({
+            item,
+            src: safeHttpUrl(item.image_url),
+          }))
+          .filter(({ src }) => src);
+
+        if (!mediaItems.length) return;
+
+        const gallery = el('section', 'case-study__gallery');
+        gallery.id = 'project-gallery';
+
+        const heading = el('h2', '', 'Project Gallery');
+        const grid = el('div', 'gallery-grid');
+
+        mediaItems.forEach(({ item, src }) => {
+          const title = typeof item.title === 'string' ? item.title.trim() : '';
+          const caption = typeof item.caption === 'string' ? item.caption.trim() : '';
+          const imageAlt = caption || title || `${project.name} project image`;
+          const mediaType = typeof item.media_type === 'string'
+            && /^[a-z0-9_-]+$/i.test(item.media_type)
+              ? item.media_type
+              : '';
+
+          const card = el(
+            'figure',
+            `gallery-card${mediaType ? ` gallery-card--${mediaType}` : ''}`,
+          );
+          const frame = el('div', 'gallery-card__frame');
+          const trigger = el('button', 'gallery-card__trigger');
+          trigger.type = 'button';
+          trigger.classList.add('lightbox-trigger');
+          trigger.dataset.lightboxSrc = src;
+          trigger.dataset.lightboxCaption = caption || title || imageAlt;
+          trigger.setAttribute('aria-label', `View image: ${imageAlt}`);
+
+          const img = document.createElement('img');
+          img.src = src;
+          img.alt = imageAlt;
+          img.loading = 'lazy';
+          img.decoding = 'async';
+
+          trigger.appendChild(img);
+          frame.appendChild(trigger);
+          card.appendChild(frame);
+
+          if (title || caption) {
+            const figcaption = document.createElement('figcaption');
+            if (title) figcaption.appendChild(el('strong', '', title));
+            if (caption) figcaption.appendChild(el('span', '', caption));
+            card.appendChild(figcaption);
+          }
+
+          grid.appendChild(card);
+        });
+
+        gallery.append(heading, grid);
+
+        const related = caseStudy.querySelector('.case-study__related');
+        if (related) {
+          related.parentNode.insertBefore(gallery, related);
+        } else {
+          caseStudy.appendChild(gallery);
+        }
+      })
+      .catch((error) => {
+        console.warn('Project gallery could not be loaded; keeping the existing case study:', error);
+      });
+  }
+
+
+  // Load Skills from the Django CMS
+  const skillsGrid = document.querySelector('.skills-grid');
+  if (skillsGrid) {
+
+    fetchSiteContent()
+      .then(response => {
+        if (!response.ok) throw new Error('Could not load skills');
+        return response.json();
+      })
+      .then(data => {
+        if (!Array.isArray(data.skill_categories) || !data.skill_categories.length) return;
+
+        const makeIcon = (name, fallback) => {
+          const icon = document.createElement('i');
+          icon.setAttribute('data-lucide', /^[a-z0-9-]+$/i.test(name || '') ? name : fallback);
+          icon.setAttribute('aria-hidden', 'true');
+          return icon;
+        };
+
+        const fragment = document.createDocumentFragment();
+
+        data.skill_categories.forEach(category => {
+          const card = document.createElement('article');
+          card.className = 'skill-group';
+
+          const header = document.createElement('div');
+          header.className = 'skill-group__header';
+          const iconWrap = document.createElement('span');
+          iconWrap.className = 'skill-group__icon';
+          iconWrap.setAttribute('aria-hidden', 'true');
+          iconWrap.appendChild(makeIcon(category.icon_name, 'code'));
+
+          const headingWrap = document.createElement('div');
+          const title = document.createElement('h3');
+          title.className = 'skill-group__title';
+          title.textContent = category.name || '';
+          const description = document.createElement('p');
+          description.className = 'skill-group__desc';
+          description.textContent = category.description || '';
+          headingWrap.append(title, description);
+          header.append(iconWrap, headingWrap);
+
+          const list = document.createElement('ul');
+          list.className = 'skill-list';
+
+          (Array.isArray(category.skills) ? category.skills : []).forEach(skill => {
+            const item = document.createElement('li');
+            item.className = 'skill-pill';
+            item.appendChild(makeIcon(skill.icon_name, 'code'));
+
+            const details = document.createElement('div');
+            const name = document.createElement('span');
+            name.className = 'skill-pill__name';
+            name.textContent = skill.name || '';
+            details.appendChild(name);
+
+            if (skill.description) {
+              const note = document.createElement('span');
+              note.className = 'skill-pill__note';
+              note.textContent = skill.description;
+              details.appendChild(note);
+            }
+
+            item.appendChild(details);
+            list.appendChild(item);
+          });
+
+          card.append(header, list);
+          fragment.appendChild(card);
+        });
+
+        skillsGrid.replaceChildren(fragment);
+        if (window.lucide) window.lucide.createIcons();
+      })
+      .catch(error => console.warn('CMS skills could not be loaded:', error));
+  }
+
+
+  // Load Education and Training from Django CMS
+  const educationGrid = document.querySelector('.education-grid');
+  if (educationGrid) {
+
+    fetchSiteContent()
+      .then(response => {
+        if (!response.ok) throw new Error('Could not load education');
+        return response.json();
+      })
+      .then(data => {
+        const columns = educationGrid.querySelectorAll('.education-col');
+
+        const renderCards = (stack, entries, ongoing) => {
+          if (!stack || !Array.isArray(entries) || !entries.length) return;
+          stack.replaceChildren();
+
+          entries.forEach(entry => {
+            const card = document.createElement('article');
+            card.className = ongoing ? 'edu-card edu-card--ongoing' : 'edu-card';
+
+            const top = document.createElement('div');
+            top.className = 'edu-card__top';
+
+            const type = document.createElement('span');
+            type.className = ongoing ? 'badge badge--outline' : 'badge badge--primary';
+            type.textContent = entry.entry_type_display || (ongoing ? 'Professional Training' : 'Qualification');
+
+            const status = document.createElement('span');
+            status.className = ongoing ? 'badge badge--neutral' : 'badge badge--success';
+            status.textContent = ongoing ? 'Ongoing / Training' : 'Completed';
+            top.append(type, status);
+
+            const addText = (tag, className, value) => {
+              if (!value) return;
+              const el = document.createElement(tag);
+              el.className = className;
+              el.textContent = value;
+              card.appendChild(el);
+            };
+
+            card.appendChild(top);
+            addText('h4', 'edu-card__qual', entry.qualification);
+            addText('p', 'edu-card__inst', entry.institution);
+            addText('p', 'edu-card__course', entry.course);
+            addText('p', 'edu-card__date', entry.date_label);
+            addText('p', 'edu-card__desc', entry.description);
+
+            const certificateHref = safeHttpUrl(entry.certificate_url);
+            if (certificateHref) {
+              const link = document.createElement('a');
+              link.className = 'edu-card__date';
+              link.href = certificateHref;
+              link.target = '_blank';
+              link.rel = 'noopener noreferrer';
+              link.textContent = 'View certificate';
+              card.appendChild(link);
+            }
+
+            stack.appendChild(card);
+          });
+        };
+
+        renderCards(columns[0]?.querySelector('.edu-stack'), data.completed_education, false);
+        renderCards(columns[1]?.querySelector('.edu-stack'), data.ongoing_education, true);
+      })
+      .catch(error => console.warn('Education could not be loaded:', error));
+  }
+
+
+  // Load work experience and professional development from Django CMS
+  const experienceSection = document.querySelector('#experience');
+  if (experienceSection) {
+
+    fetchSiteContent()
+      .then(response => {
+        if (!response.ok) throw new Error('Could not load experience');
+        return response.json();
+      })
+      .then(data => {
+        const addText = (parent, tag, className, value) => {
+          if (!value) return null;
+          const el = document.createElement(tag);
+          el.className = className;
+          el.textContent = value;
+          parent.appendChild(el);
+          return el;
+        };
+
+        const addLogo = (parent, url, name) => {
+          if (!url) return;
+          try {
+            const parsed = new URL(url, window.location.href);
+            if (!['http:', 'https:'].includes(parsed.protocol)) return;
+            const img = document.createElement('img');
+            img.src = parsed.href;
+            img.alt = name ? `${name} logo` : 'Organization logo';
+            img.loading = 'lazy';
+            img.className = 'experience-logo';
+            parent.appendChild(img);
+          } catch (_) {}
+        };
+
+        const timeline = experienceSection.querySelector('.timeline');
+        if (timeline && Array.isArray(data.work_experiences) && data.work_experiences.length) {
+          timeline.replaceChildren();
+
+          data.work_experiences.forEach(entry => {
+            const item = document.createElement('article');
+            item.className = 'timeline-item';
+
+            const marker = document.createElement('div');
+            marker.className = 'timeline-item__marker';
+            marker.setAttribute('aria-hidden', 'true');
+
+            const card = document.createElement('div');
+            card.className = 'timeline-card';
+
+            const top = document.createElement('div');
+            top.className = 'timeline-card__top';
+
+            const details = document.createElement('div');
+            addLogo(details, entry.company_logo_url, entry.company);
+            addText(details, 'h4', 'timeline-card__role', entry.job_title);
+
+            const company = document.createElement('p');
+            company.className = 'timeline-card__company';
+            company.append(document.createTextNode(entry.company || ''));
+            if (entry.location) {
+              const loc = document.createElement('span');
+              loc.className = 'timeline-card__loc';
+              loc.textContent = ` · ${entry.location}`;
+              company.appendChild(loc);
+            }
+            details.appendChild(company);
+
+            const badges = document.createElement('div');
+            badges.className = 'timeline-card__badges';
+            addText(badges, 'span', 'badge badge--neutral', entry.date_range);
+            addText(badges, 'span', 'badge badge--outline', entry.employment_type_display);
+            top.append(details, badges);
+            card.appendChild(top);
+
+            addText(card, 'p', 'timeline-card__summary', entry.summary);
+
+            const points = [
+              ...(Array.isArray(entry.responsibilities) ? entry.responsibilities : []),
+              ...(Array.isArray(entry.achievements) ? entry.achievements : [])
+            ];
+            if (points.length) {
+              const list = document.createElement('ul');
+              list.className = 'timeline-card__list';
+              points.forEach(value => addText(list, 'li', '', value));
+              card.appendChild(list);
+            }
+
+            if (Array.isArray(entry.technologies) && entry.technologies.length) {
+              const tags = document.createElement('div');
+              tags.className = 'tag-row';
+              entry.technologies.forEach(value => addText(tags, 'span', 'tech-tag', value));
+              card.appendChild(tags);
+            }
+
+            item.append(marker, card);
+            timeline.appendChild(item);
+          });
+        }
+
+        const devStack = experienceSection.querySelector('.dev-stack');
+        if (devStack && Array.isArray(data.dev_experiences) && data.dev_experiences.length) {
+          devStack.replaceChildren();
+
+          data.dev_experiences.forEach(entry => {
+            const card = document.createElement('article');
+            card.className = 'dev-card';
+
+            const header = document.createElement('div');
+            header.className = 'dev-card__header';
+            addLogo(header, entry.company_logo_url, entry.company);
+            addText(header, 'h4', 'dev-card__title', entry.job_title);
+            card.appendChild(header);
+
+            addText(card, 'p', 'dev-card__org', entry.company);
+            addText(card, 'p', 'dev-card__summary', entry.summary);
+            addText(card, 'p', 'dev-card__org', entry.date_range);
+
+            if (Array.isArray(entry.technologies) && entry.technologies.length) {
+              const tags = document.createElement('div');
+              tags.className = 'tag-row';
+              entry.technologies.forEach(value => addText(tags, 'span', 'tech-tag', value));
+              card.appendChild(tags);
+            }
+
+            devStack.appendChild(card);
+          });
+        }
+      })
+      .catch(error => console.warn('Experience could not be loaded:', error));
+  }
+
+  // Load CMS social links into the footer
+  const socialFooter = document.querySelector('.site-footer__social');
+
+  if (socialFooter) {
+
+    fetchSiteContent()
+      .then((response) => {
+        if (!response.ok) throw new Error('Could not load site content');
+        return response.json();
+      })
+      .then((data) => {
+        if (!Array.isArray(data.social_links) || !data.social_links.length) return;
+
+        const linksContainer = document.createElement('div');
+        linksContainer.className = 'site-footer__social-links';
+
+        data.social_links.forEach((social) => {
+          const href = safeSocialHref(social.url);
+          if (!href || !social.label) return;
+
+          const link = document.createElement('a');
+          link.href = href;
+          link.textContent = social.label;
+          link.insertAdjacentHTML("afterbegin", '<i data-lucide="link"></i>');
+          link.target = '_blank';
+          link.rel = 'noopener noreferrer';
+          linksContainer.appendChild(link);
+        });
+
+        if (!linksContainer.children.length) return;
+
+        const placeholder = socialFooter.querySelector('.site-footer__muted');
+        if (placeholder) placeholder.remove();
+
+        socialFooter.appendChild(linksContainer);
+        if (window.lucide) window.lucide.createIcons();
+      })
+      .catch((error) => {
+        console.warn('Footer social links could not be loaded:', error);
+      });
   }
 
   // 9. Async Contact Form Submission

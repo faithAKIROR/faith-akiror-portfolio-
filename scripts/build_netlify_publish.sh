@@ -16,7 +16,7 @@ cp -r static "$OUT/"
 
 # Drop anything that is not a public asset.
 find "$OUT" \( -name '__pycache__' -o -name '.DS_Store' -o -name '*.py' -o -name '*.pyc' \
-  -o -name '.env*' -o -name '*.sqlite3' -o -name '*.map' \) -prune -exec rm -rf {} +
+  -o -name '.env*' -o -name '*.sqlite3' -o -name '*.map' -o -name '*.bak*' \) -prune -exec rm -rf {} +
 
 # Fail if a backend or secret file slipped in.
 if find "$OUT" -name '*.py' -o -name '.env*' -o -name 'manage.py' -o -name 'settings*' | grep -q .; then
