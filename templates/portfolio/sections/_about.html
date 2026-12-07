@@ -53,21 +53,6 @@
           {% endif %}
         {% endif %}
 
-        {% if about_highlights %}
-          <div class="about-pillars">
-            {% for pillar in about_highlights %}
-              <article class="pillar-item">
-                <span class="pillar-item__icon" aria-hidden="true">
-                  <i data-lucide="{{ pillar.icon_name|default:'sparkles' }}"></i>
-                </span>
-                <div>
-                  <h4 class="pillar-item__title">{{ pillar.title }}</h4>
-                  {% if pillar.description %}<p class="pillar-item__desc">{{ pillar.description }}</p>{% endif %}
-                </div>
-              </article>
-            {% endfor %}
-          </div>
-        {% endif %}
       </div>
     </div>
   </div>
