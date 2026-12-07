@@ -324,14 +324,36 @@ class SkillInline(admin.TabularInline):
     model = Skill
     extra = 1
     fields = ('name', 'icon_name', 'description', 'order', 'is_visible')
+    verbose_name = 'Skill'
+    verbose_name_plural = (
+        'Skills — deleting this category also deletes all skills listed here'
+    )
+    show_change_link = True
 
 
 @admin.register(SkillCategory)
 class SkillCategoryAdmin(admin.ModelAdmin):
-    list_display = ('name', 'slug', 'order', 'is_visible')
+    list_display = ('name', 'skill_count', 'slug', 'order', 'is_visible')
     list_editable = ('order', 'is_visible')
+    list_filter = ('is_visible',)
+    search_fields = ('name', 'description', 'slug')
+    ordering = ('order', 'name')
     prepopulated_fields = {'slug': ('name',)}
     inlines = [SkillInline]
+    actions = [make_visible, make_hidden]
+    readonly_fields = ('deletion_warning',)
+
+    @admin.display(description='Number of skills')
+    def skill_count(self, obj):
+        return obj.skills.count()
+
+    @admin.display(description='Important deletion notice')
+    def deletion_warning(self, obj):
+        return format_html(
+            '<strong>Warning:</strong> Deleting this category permanently '
+            'deletes all skills assigned to it. To keep those skills, move '
+            'them to another category before deleting this one.'
+        )
 
 
 @admin.register(Skill)
@@ -339,7 +361,10 @@ class SkillAdmin(admin.ModelAdmin):
     list_display = ('name', 'category', 'icon_name', 'order', 'is_visible')
     list_editable = ('order', 'is_visible')
     list_filter = ('category', 'is_visible')
-    search_fields = ('name', 'description')
+    search_fields = ('name', 'description', 'category__name')
+    ordering = ('category__order', 'order', 'name')
+    autocomplete_fields = ('category',)
+    actions = [make_visible, make_hidden]
 
 
 @admin.register(EducationCertification)

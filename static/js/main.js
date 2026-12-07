@@ -834,11 +834,88 @@
       .then(data => {
         if (!Array.isArray(data.skill_categories) || !data.skill_categories.length) return;
 
+        // Local brand logos. Unknown skills use their CMS-selected Lucide icon.
+        const skillLogos = {
+          html5: 'html5.svg',
+          html: 'html5.svg',
+          css3: 'css3.svg',
+          css: 'css3.svg',
+          javascript: 'javascript.svg',
+          js: 'javascript.svg',
+          python: 'python.svg',
+          django: 'django.svg',
+          nodejs: 'nodejs.svg',
+          node: 'nodejs.svg',
+          expressjs: 'express.svg',
+          express: 'express.svg',
+          postgresql: 'postgresql.svg',
+          postgres: 'postgresql.svg',
+          mongodb: 'mongodb.svg',
+          redis: 'redis.svg',
+          git: 'git.svg',
+          github: 'github.svg',
+          docker: 'docker.svg',
+          figma: 'figma.svg',
+          linux: 'linux.svg',
+          vscode: 'vscode.png',
+          visualstudiocode: 'vscode.png',
+          pytest: 'pytest.svg',
+          netlify: 'netlify.svg',
+          render: 'render.svg',
+          neon: 'neon.svg',
+          responsivewebdevelopment: 'monitor-smartphone.svg',
+          djangorestframework: 'webhook.svg',
+          uiuxdesign: 'panels-top-left.svg',
+          mobileappdesign: 'smartphone.svg',
+          graphicdesign: 'pen-tool.svg',
+          branding: 'tags.svg',
+          visualcommunication: 'messages-square.svg'
+        };
+
+        const normalizedName = name =>
+          String(name || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+
+        const findSkillLogo = name => {
+          return skillLogos[normalizedName(name)] || null;
+        };
+
         const makeIcon = (name, fallback) => {
           const icon = document.createElement('i');
-          icon.setAttribute('data-lucide', /^[a-z0-9-]+$/i.test(name || '') ? name : fallback);
+          icon.setAttribute(
+            'data-lucide',
+            /^[a-z0-9-]+$/i.test(name || '') ? name : fallback
+          );
           icon.setAttribute('aria-hidden', 'true');
           return icon;
+        };
+
+        const makeSkillIcon = skill => {
+          const wrapper = document.createElement('span');
+          wrapper.className = 'skill-pill__icon';
+          wrapper.setAttribute('aria-hidden', 'true');
+
+          const logo = findSkillLogo(skill.name);
+
+          if (logo) {
+            const img = document.createElement('img');
+            img.src = `/static/img/skills/${logo}`;
+            img.alt = '';
+            img.loading = 'lazy';
+            img.decoding = 'async';
+
+            img.addEventListener('error', () => {
+              wrapper.replaceChildren(
+                makeIcon(skill.icon_name, 'code-2')
+              );
+              if (window.lucide) window.lucide.createIcons();
+            }, { once: true });
+
+            wrapper.appendChild(img);
+          } else {
+            wrapper.appendChild(makeIcon(skill.icon_name, 'code-2'));
+          }
+
+          return wrapper;
         };
 
         const fragment = document.createDocumentFragment();
@@ -849,19 +926,28 @@
 
           const header = document.createElement('div');
           header.className = 'skill-group__header';
+
           const iconWrap = document.createElement('span');
           iconWrap.className = 'skill-group__icon';
           iconWrap.setAttribute('aria-hidden', 'true');
-          iconWrap.appendChild(makeIcon(category.icon_name, 'code'));
+          iconWrap.appendChild(makeIcon(category.icon_name, 'layers'));
 
           const headingWrap = document.createElement('div');
+          headingWrap.className = 'skill-group__heading';
+
           const title = document.createElement('h3');
           title.className = 'skill-group__title';
           title.textContent = category.name || '';
-          const description = document.createElement('p');
-          description.className = 'skill-group__desc';
-          description.textContent = category.description || '';
-          headingWrap.append(title, description);
+
+          headingWrap.appendChild(title);
+
+          if (category.description) {
+            const description = document.createElement('p');
+            description.className = 'skill-group__desc';
+            description.textContent = category.description;
+            headingWrap.appendChild(description);
+          }
+
           header.append(iconWrap, headingWrap);
 
           const list = document.createElement('ul');
@@ -870,22 +956,15 @@
           (Array.isArray(category.skills) ? category.skills : []).forEach(skill => {
             const item = document.createElement('li');
             item.className = 'skill-pill';
-            item.appendChild(makeIcon(skill.icon_name, 'code'));
+            item.setAttribute('data-skill-name', skill.name || '');
 
-            const details = document.createElement('div');
+            item.appendChild(makeSkillIcon(skill));
+
             const name = document.createElement('span');
             name.className = 'skill-pill__name';
             name.textContent = skill.name || '';
-            details.appendChild(name);
 
-            if (skill.description) {
-              const note = document.createElement('span');
-              note.className = 'skill-pill__note';
-              note.textContent = skill.description;
-              details.appendChild(note);
-            }
-
-            item.appendChild(details);
+            item.appendChild(name);
             list.appendChild(item);
           });
 
@@ -894,6 +973,7 @@
         });
 
         skillsGrid.replaceChildren(fragment);
+
         if (window.lucide) window.lucide.createIcons();
       })
       .catch(error => console.warn('CMS skills could not be loaded:', error));

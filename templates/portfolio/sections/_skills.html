@@ -13,7 +13,7 @@
             <span class="skill-group__icon" aria-hidden="true">
               <i data-lucide="{{ cat.icon_name|default:'layers' }}"></i>
             </span>
-            <div>
+            <div class="skill-group__heading">
               <h3 class="skill-group__title">{{ cat.name }}</h3>
               {% if cat.description %}<p class="skill-group__desc">{{ cat.description }}</p>{% endif %}
             </div>
@@ -21,12 +21,11 @@
 
           <ul class="skill-list">
             {% for skill in cat.skills.all %}
-              <li class="skill-pill">
-                <i data-lucide="{{ skill.icon_name|default:'check-circle-2' }}" aria-hidden="true"></i>
-                <div>
-                  <span class="skill-pill__name">{{ skill.name }}</span>
-                  {% if skill.description %}<span class="skill-pill__note">{{ skill.description }}</span>{% endif %}
-                </div>
+              <li class="skill-pill" data-skill-name="{{ skill.name }}">
+                <span class="skill-pill__icon" aria-hidden="true">
+                  <i data-lucide="{{ skill.icon_name|default:'code-2' }}"></i>
+                </span>
+                <span class="skill-pill__name">{{ skill.name }}</span>
               </li>
             {% endfor %}
           </ul>
